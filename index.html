@@ -237,6 +237,212 @@ section{position:relative}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;padding-block:40px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
 footer b{color:var(--ink)}
 
+/* ───────── Vida ambiental ───────── */
+.grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(6) infinite}
+:root[data-theme="light"] .grain{opacity:.08;mix-blend-mode:multiply}
+@keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-2%,4%)}80%{transform:translate(5%,1%)}}
+.cursor{position:fixed;z-index:101;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;
+  transition:width .4s var(--land),height .4s var(--land),margin .4s var(--land),opacity .3s}
+.cursor.big{width:64px;height:64px;margin:-32px 0 0 -32px}
+.cursor.hide{opacity:0}
+@media (hover:none){.cursor{display:none}}
+.hero::before{animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-6%,4%) scale(1.08)}100%{transform:translate(4%,-3%) scale(.96)}}
+
+/* ───────── Marquesina de giros ───────── */
+.marquee{padding-block:clamp(20px,3vw,36px);border-block:1px solid var(--line);overflow:hidden;display:grid;gap:4px;user-select:none}
+.mq-row{display:flex;width:max-content;will-change:transform}
+.mq-row > *{white-space:nowrap;padding-right:.45em;font:800 clamp(2.2rem,5.6vw,5.2rem)/1.05 var(--sans);letter-spacing:-.045em}
+.mq-row .o{color:transparent;-webkit-text-stroke:1.2px var(--ink)}
+.mq-row .s{font:italic 400 clamp(2.4rem,6.1vw,5.6rem)/1.05 var(--serif);letter-spacing:-.02em;color:var(--accent)}
+:root[data-theme="light"] .mq-row .s{color:#5d7400}
+.mq-row .st{color:var(--accent);font-size:clamp(1.4rem,3.4vw,3rem)}
+:root[data-theme="light"] .mq-row .st{color:#5d7400}
+
+/* ───────── Frase que se enciende con el scroll ───────── */
+.statement{padding-block:clamp(110px,16vw,230px)}
+.statement p{margin:0;font:700 clamp(2rem,5.4vw,5rem)/1.04 var(--sans);letter-spacing:-.045em;max-width:17ch}
+.statement .w{opacity:.13;transition:opacity .3s,color .3s}
+.statement .w.on{opacity:1}
+.statement .w.hl{font:italic 400 1.1em/1 var(--serif);letter-spacing:-.02em}
+.statement .w.hl.on{color:var(--accent)}
+:root[data-theme="light"] .statement .w.hl.on{color:#5d7400}
+.statement .w.x{position:relative}
+.statement .w.x::after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:.09em;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--whip)}
+.statement .w.x.on::after{transform:scaleX(1)}
+.statement .mono{display:block;margin-bottom:28px}
+
+/* ───────── Galería horizontal de estilos ───────── */
+.gallery{position:relative}
+.gal-stick{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding-top:64px}
+.gal-head{display:flex;justify-content:space-between;align-items:end;gap:24px;padding-inline:var(--gutter);margin-bottom:clamp(24px,4vh,44px)}
+.gal-head h2{margin:0;font:800 clamp(2.1rem,5vw,4.6rem)/.92 var(--sans);letter-spacing:-.05em}
+.gal-count{font:400 clamp(2.4rem,5vw,4.4rem)/1 var(--serif);white-space:nowrap}
+.gal-count small{font-size:.45em;color:var(--muted)}
+.gal-track{display:flex;gap:clamp(16px,2.4vw,32px);padding-inline:var(--gutter);will-change:transform}
+.gal-card{flex:none;width:min(60vw,calc((100vh - 260px)*1.6),900px);margin:0}
+.gal-card figcaption{display:flex;justify-content:space-between;gap:16px;margin-top:16px;align-items:baseline}
+.gal-card figcaption b{font:700 1.15rem/1.2 var(--sans);letter-spacing:-.02em}
+.gal-bar{height:2px;margin:clamp(24px,4vh,40px) var(--gutter) 0;background:var(--line)}
+.gal-bar i{display:block;height:100%;width:0;background:var(--accent)}
+.mock{--rx:0deg;--ry:0deg;position:relative;aspect-ratio:16/10;border-radius:clamp(12px,1.4vw,20px);overflow:hidden;container-type:inline-size;
+  transform:perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .7s var(--land);box-shadow:0 0 0 1px var(--line),0 40px 90px -40px rgba(0,0,0,.8)}
+.mock .bar{position:absolute;z-index:3;inset:0 0 auto;height:5.5cqw;display:flex;align-items:center;justify-content:space-between;padding-inline:4cqw;font-size:1.3cqw}
+.mock .bar nav{display:flex;gap:2.4cqw;opacity:.75}
+
+/* 1 · Clínica dental */
+.m-dental{background:linear-gradient(160deg,#f6fcfb,#e3f6f1);color:#0f3b4c;font-family:var(--sans)}
+.m-dental .logo{font:700 1.8cqw/1 var(--sans);letter-spacing:-.03em}.m-dental .logo i{color:#2ec7a4;font-style:normal}
+.m-dental .txt{position:absolute;left:5cqw;top:15cqw;width:44cqw}
+.m-dental .txt h3{margin:0;font:600 5.6cqw/1 var(--sans);letter-spacing:-.05em}
+.m-dental .txt h3 em{font:italic 400 6.2cqw/1 var(--serif);color:#14ad8b}
+.m-dental .txt p{font-size:1.5cqw;opacity:.7;margin:2cqw 0 3cqw;max-width:32cqw}
+.m-dental .cta{display:inline-block;background:#0f3b4c;color:#fff;font-size:1.4cqw;padding:1.3cqw 2.4cqw;border-radius:99px}
+.m-dental .blob{position:absolute;right:6cqw;top:11cqw;width:36cqw;aspect-ratio:1;border-radius:42% 58% 55% 45%/48% 42% 58% 52%;background:radial-gradient(circle at 35% 30%,#b5f5db,#2ec7a4 70%);animation:morph 9s ease-in-out infinite alternate;display:grid;place-items:center}
+.m-dental .blob svg{width:40%;fill:#fff;filter:drop-shadow(0 1.5cqw 2cqw rgba(15,59,76,.25))}
+.m-dental .chip{position:absolute;background:rgba(255,255,255,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:1.6cqw;padding:1.2cqw 1.8cqw;font-size:1.25cqw;box-shadow:0 1cqw 3cqw rgba(15,59,76,.12);animation:bob 5s ease-in-out infinite}
+.m-dental .chip b{display:block;font-size:1.6cqw}
+@keyframes morph{to{border-radius:58% 42% 45% 55%/55% 58% 42% 45%;transform:rotate(8deg)}}
+@keyframes bob{50%{transform:translateY(-1.2cqw)}}
+
+/* 2 · Barbería */
+.m-barber{background:#0e0d0b;color:#efe6d2;font-family:var(--sans)}
+.m-barber .logo{font:700 1.6cqw/1 var(--mono);letter-spacing:.4em;color:#c9a45c}
+.m-barber .big{position:absolute;left:4cqw;bottom:2cqw;font:900 23cqw/.8 var(--sans);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:.18cqw #c9a45c}
+.m-barber .big span{color:#c9a45c;-webkit-text-stroke:0}
+.m-barber .pole{position:absolute;right:9cqw;top:9cqw;width:7cqw;height:36cqw;border-radius:4cqw;overflow:hidden;box-shadow:0 0 0 .5cqw #2a251c,0 0 0 .9cqw #c9a45c;
+  background:repeating-linear-gradient(-45deg,#b3262b 0 2.4cqw,#efe6d2 2.4cqw 4.8cqw,#1f3a6b 4.8cqw 7.2cqw,#efe6d2 7.2cqw 9.6cqw);background-size:100% 13.58cqw;animation:pole 2.2s linear infinite}
+@keyframes pole{to{background-position:0 13.58cqw}}
+.m-barber .info{position:absolute;left:5cqw;top:13cqw;max-width:40cqw}
+.m-barber .info p{font-size:1.5cqw;opacity:.7;margin:0 0 2.6cqw}
+.m-barber .info .t{font:italic 400 3.6cqw/1.05 var(--serif);margin:0 0 1.6cqw}
+.m-barber .cta{display:inline-block;border:1px solid #c9a45c;color:#c9a45c;font-size:1.3cqw;padding:1.2cqw 2.2cqw;letter-spacing:.2em;text-transform:uppercase}
+
+/* 3 · Inmobiliaria */
+.m-home{background:#efe8dc;color:#2b2620;font-family:var(--sans)}
+.m-home .logo{font:italic 400 2.2cqw/1 var(--serif)}
+.m-home h3{position:absolute;left:5cqw;top:12cqw;margin:0;font:400 6.4cqw/.95 var(--serif);letter-spacing:-.02em;width:42cqw}
+.m-home h3 em{color:#b4643c}
+.m-home .search{position:absolute;left:5cqw;bottom:6cqw;display:flex;gap:.6cqw;background:#fff;padding:.8cqw;border-radius:99px;font-size:1.25cqw;box-shadow:0 1.5cqw 3cqw rgba(43,38,32,.12)}
+.m-home .search span{padding:1cqw 1.8cqw;opacity:.65}
+.m-home .search b{background:#2b2620;color:#efe8dc;padding:1cqw 2cqw;border-radius:99px;font-weight:600}
+.m-home .arches{position:absolute;right:4cqw;top:9cqw;display:flex;gap:1.6cqw;align-items:flex-end}
+.m-home .arch{width:13cqw;border-radius:7cqw 7cqw 0 0;overflow:hidden;position:relative;background:linear-gradient(#f5b27a,#f6d6a8 55%,#c8d6c3)}
+.m-home .arch:nth-child(1){height:30cqw}.m-home .arch:nth-child(2){height:38cqw}.m-home .arch:nth-child(3){height:26cqw}
+.m-home .arch::before{content:"";position:absolute;left:30%;top:22%;width:4cqw;height:4cqw;border-radius:50%;background:#fff3dc;box-shadow:0 0 3cqw #ffd59a;animation:sun 7s ease-in-out infinite alternate}
+.m-home .arch::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(60,70,50,.25)),
+  linear-gradient(to top,#6f7d5f 0 30%,transparent 30%),
+  conic-gradient(from 135deg at 50% 20%,#d8c6a8 0 90deg,transparent 90deg)}
+@keyframes sun{to{transform:translateY(3cqw)}}
+
+/* 4 · Gimnasio */
+.m-gym{background:#0a0a0a;color:#fff;font-family:var(--sans)}
+.m-gym .logo{font:900 italic 2cqw/1 var(--sans);letter-spacing:-.04em;color:#ff2d2d}
+.m-gym .big{position:absolute;left:3cqw;top:9cqw;font:900 italic 19cqw/.8 var(--sans);letter-spacing:-.07em;transform:skewX(-8deg)}
+.m-gym .big span{color:#ff2d2d}
+.m-gym svg.ekg{position:absolute;left:0;right:0;bottom:12cqw;width:100%;height:12cqw}
+.m-gym svg.ekg path{fill:none;stroke:#ff2d2d;stroke-width:3;stroke-dasharray:600 900;animation:ekg 2.4s linear infinite;filter:drop-shadow(0 0 6px #ff2d2d)}
+@keyframes ekg{from{stroke-dashoffset:1500}to{stroke-dashoffset:0}}
+.m-gym .row{position:absolute;left:5cqw;right:5cqw;bottom:3.5cqw;display:flex;justify-content:space-between;align-items:center;font-size:1.4cqw}
+.m-gym .row b{background:#ff2d2d;padding:1.2cqw 2.4cqw;font-weight:800;text-transform:uppercase;letter-spacing:.05em;transform:skewX(-8deg)}
+
+/* 5 · Taquería */
+.m-taco{background:#ff6a1a;color:#2a0f04;font-family:var(--sans)}
+.m-taco .logo{font:900 2.2cqw/1 var(--sans);letter-spacing:-.04em}
+.m-taco h3{position:absolute;left:5cqw;top:12cqw;margin:0;font:900 8.4cqw/.86 var(--sans);letter-spacing:-.06em;color:#fff4e2;width:50cqw}
+.m-taco h3 em{font:italic 400 9.4cqw/.86 var(--serif);color:#2a0f04;letter-spacing:-.02em}
+.m-taco .cta{position:absolute;left:5cqw;bottom:6cqw;background:#2a0f04;color:#fff4e2;font-size:1.5cqw;font-weight:700;padding:1.5cqw 2.8cqw;border-radius:99px}
+.m-taco .badge{position:absolute;right:8cqw;top:10cqw;width:30cqw;aspect-ratio:1;animation:spin 16s linear infinite}
+.m-taco .badge text{font:800 7.4px/1 var(--sans);letter-spacing:2.4px;fill:#2a0f04}
+.m-taco .plate{position:absolute;right:15.5cqw;top:17.5cqw;width:15cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff4e2 0 58%,#f3d9b6 60%);display:grid;place-items:center;font-size:7.6cqw;animation:bob 4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ───────── Recorrido del cliente (teléfono) ───────── */
+.j-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:5vw}
+.j-steps{padding-bottom:22vh}
+.j-step{min-height:78vh;display:flex;flex-direction:column;justify-content:center;opacity:.22;transition:opacity .6s}
+.j-step.on{opacity:1}
+.j-step .n{font:400 clamp(3rem,6vw,5.6rem)/.9 var(--serif);color:var(--accent);display:block;margin-bottom:12px}
+:root[data-theme="light"] .j-step .n{color:#5d7400}
+.j-step h3{margin:0 0 12px;font:800 clamp(1.8rem,3.6vw,3.2rem)/1 var(--sans);letter-spacing:-.045em}
+.j-step p{margin:0;color:var(--muted);max-width:38ch}
+.j-phone-wrap{position:sticky;top:0;height:100vh;display:grid;place-items:center}
+.phone{position:relative;width:min(300px,calc((100vh - 120px) * .46));aspect-ratio:9/19.5;border-radius:15%/7%;background:#0b0b0b;padding:11px;
+  box-shadow:0 0 0 1.5px #3a3a3a,0 0 0 7px #151515,0 0 0 8px #333,0 60px 120px -40px rgba(0,0,0,.85);transform:rotate(-3deg);transition:transform 1s var(--land)}
+.phone.flat{transform:rotate(2deg)}
+.phone::before{content:"";position:absolute;z-index:5;top:20px;left:50%;translate:-50% 0;width:30%;height:22px;border-radius:99px;background:#000}
+.screen{position:relative;height:100%;border-radius:12%/5.6%;overflow:hidden;background:#111;font-family:var(--sans);font-size:12px;color:#fff}
+.scr{position:absolute;inset:0;opacity:0;transform:scale(1.06);transition:opacity .55s,transform .8s var(--land)}
+.scr.on{opacity:1;transform:none}
+/* feed */
+.s-feed{background:#000;padding:50px 0 0}
+.s-feed .who{display:flex;align-items:center;gap:8px;padding:0 12px 10px;font-weight:600}
+.s-feed .who i{width:28px;height:28px;border-radius:50%;background:conic-gradient(#ffb347,#ff5ca8,#8b71ff,#ffb347);padding:2px}
+.s-feed .who i::after{content:"C";display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#130e0b;font:italic 14px/1 var(--serif)}
+.s-feed .img{aspect-ratio:1;background:radial-gradient(ellipse at 70% 40%,#3a2417,#130e0b);display:grid;place-items:center;container-type:inline-size}
+.s-feed .img .cup{width:62%}
+.s-feed .acts{padding:10px 12px;font-size:18px;letter-spacing:6px}
+.s-feed .cap{padding:0 12px;font-size:11px;line-height:1.45;color:#ddd}
+.s-feed .cap b{color:#fff}
+.s-feed .link{display:inline-block;margin:10px 12px;padding:7px 12px;border-radius:99px;background:#1f1f1f;font-size:11px;color:#9fd1ff}
+/* web */
+.s-web{background:radial-gradient(ellipse at 50% 70%,#3a2417,#130e0b 70%);color:#f1e6d6;padding:56px 18px 18px;container-type:inline-size}
+.s-web .mono{color:#e2673a;font-size:9px}
+.s-web h4{margin:8px 0 10px;font:400 34px/.95 var(--serif)}
+.s-web h4 i{color:#e2673a}
+.s-web p{font-size:11.5px;color:#bcae9c;margin:0 0 14px}
+.s-web .cup{width:72%;margin:18px auto 0}
+.s-web .wa{position:absolute;left:18px;right:18px;bottom:22px;text-align:center;background:#e2673a;color:#1a0f09;font-weight:700;padding:12px;border-radius:99px;font-size:12px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(226,103,58,.25)}}
+/* chat */
+.s-chat{background:#0b141a;display:flex;flex-direction:column}
+.s-chat .top{padding:46px 12px 10px;background:#1f2c34;display:flex;align-items:center;gap:9px}
+.s-chat .top i{width:30px;height:30px;border-radius:50%;background:#130e0b;display:grid;place-items:center;font:italic 15px/1 var(--serif);color:#f1e6d6}
+.s-chat .top i::after{content:"C"}
+.s-chat .top b{display:block;font-size:13px}
+.s-chat .top small{color:#8fa0a8;font-size:10px}
+.s-chat .msgs{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:7px;justify-content:flex-end;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.03),transparent 40%),#0b141a}
+.msg{max-width:80%;padding:7px 9px 6px;border-radius:9px;font-size:11.5px;line-height:1.35;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .35s,transform .5s var(--land)}
+.msg.in{opacity:1;transform:none}
+.msg.me{align-self:flex-end;background:#005c4b;border-top-right-radius:2px}
+.msg.bot{align-self:flex-start;background:#1f2c34;border-top-left-radius:2px}
+.msg small{display:block;text-align:right;font-size:9px;color:rgba(255,255,255,.5);margin-top:2px}
+.msg.typing{display:flex;gap:4px;padding:10px 12px}
+.msg.typing span{width:6px;height:6px;border-radius:50%;background:#8fa0a8;animation:dot 1s infinite}
+.msg.typing span:nth-child(2){animation-delay:.15s}.msg.typing span:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-4px);opacity:.4}}
+.s-chat .inp{margin:8px;padding:10px 12px;border-radius:99px;background:#1f2c34;color:#8fa0a8;font-size:11px}
+.toast{position:absolute;z-index:6;left:10px;right:10px;top:44px;padding:10px 12px;border-radius:16px;background:rgba(40,40,40,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:11px;transform:translateY(-140%);transition:transform .7s var(--land)}
+.toast.in{transform:none}
+.toast b{display:block;font-size:12px}
+.toast small{color:var(--accent);font-family:var(--mono);font-size:9px;letter-spacing:.1em}
+
+/* ───────── Calculadora de inversión ───────── */
+.calc{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,4vw,64px);align-items:stretch}
+.ctrl{display:flex;flex-direction:column;gap:34px;justify-content:center}
+.ctrl label{display:grid;gap:12px}
+.ctrl .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ctrl .row span{color:var(--muted)}
+.ctrl .row output{font:400 clamp(1.8rem,3vw,2.6rem)/1 var(--serif)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;--f:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--f),var(--line) var(--f))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--f),var(--line) var(--f))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent),0 4px 12px rgba(0,0,0,.4);transition:transform .3s var(--land)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
+.result{border-radius:32px;padding:clamp(26px,3vw,44px);display:flex;flex-direction:column;overflow:hidden}
+.result .mono{margin-bottom:12px}
+.result .money{font:800 clamp(3rem,7.4vw,6.6rem)/.9 var(--sans);letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.result .money small{font:400 .3em/1 var(--serif);letter-spacing:0;color:var(--muted);margin-left:.3em}
+.result .year{margin:14px 0 0;color:var(--muted)}
+.result .year b{color:var(--ink);font-weight:700}
+.bars{display:flex;gap:6px;align-items:flex-end;height:150px;margin-top:auto;padding-top:28px}
+.bars i{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(to top,color-mix(in srgb,var(--accent) 35%,transparent),var(--accent));height:4%;transition:height .9s var(--land)}
+.bars-l{display:flex;justify-content:space-between;margin-top:8px}
+.note{margin-top:18px;font-size:.82rem;color:var(--muted)}
+
 /* ───────── Movimiento ───────── */
 .rv{opacity:0}
 .rv.in{opacity:1}
@@ -260,6 +466,8 @@ footer b{color:var(--ink)}
   .step:nth-child(2){border-right:0}
   .step:nth-child(3){padding-left:0}
   .step:nth-child(n+3){border-top:1px solid var(--line)}
+  .calc{grid-template-columns:1fr}
+  .gal-card{width:min(78vw,calc((100vh - 280px)*1.6))}
 }
 @media (max-width:700px){
   body{font-size:16px}
@@ -275,6 +483,14 @@ footer b{color:var(--ink)}
   .step,.step + .step{padding:28px 0;border-right:0;border-top:1px solid var(--line)}
   .step:first-child{border-top:0}
   footer{flex-direction:column}
+  .gal-card{width:86vw}
+  .gal-head{flex-direction:column;align-items:flex-start}
+  .j-grid{grid-template-columns:1fr;gap:0}
+  .j-phone-wrap{order:-1;top:58px;height:auto;padding:8px 0 22px;z-index:2;background:linear-gradient(var(--bg) 82%,transparent)}
+  .phone{width:min(190px,30vh)}
+  .j-step{min-height:62vh;justify-content:flex-start;padding-top:24px}
+  .j-step > *{position:relative}
+  .bars{height:110px}
 }
 </style>
 </head>
@@ -300,14 +516,16 @@ footer b{color:var(--ink)}
 </svg>
 <svg id="glassDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
 
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
 <nav class="nav glass" aria-label="Principal">
   <a class="brand" href="#top"><i>Q</i>Pages</a>
   <div class="tabs">
     <span class="pill" aria-hidden="true"></span>
     <a href="#servicios">Servicios</a>
+    <a href="#estilos">Estilos</a>
     <a href="#trabajo">Trabajo</a>
-    <a href="#proceso">Proceso</a>
-    <a href="#preguntas">Preguntas</a>
+    <a href="#inversion">Inversión</a>
   </div>
   <button class="eclipse" type="button" aria-label="Cambiar entre modo día y noche">
     <span class="sun"></span><span class="moon"></span>
@@ -375,6 +593,18 @@ footer b{color:var(--ink)}
     </div>
   </section>
 
+  <!-- MARQUESINA -->
+  <div class="marquee" aria-label="Hacemos webs para restaurantes, clínicas, barberías, inmobiliarias, gimnasios, tiendas, cafeterías y despachos">
+    <div class="mq-row" data-speed="1"><span>Restaurantes</span><span class="st">✦</span><span class="s">Clínicas</span><span class="st">✦</span><span class="o">Barberías</span><span class="st">✦</span><span>Inmobiliarias</span><span class="st">✦</span><span class="s">Gimnasios</span><span class="st">✦</span><span class="o">Tiendas</span><span class="st">✦</span></div>
+    <div class="mq-row" data-speed="-1"><span class="o">Cafeterías</span><span class="st">✦</span><span>Despachos</span><span class="st">✦</span><span class="s">Estéticas</span><span class="st">✦</span><span class="o">Escuelas</span><span class="st">✦</span><span>Talleres</span><span class="st">✦</span><span class="s">Consultorios</span><span class="st">✦</span></div>
+  </div>
+
+  <!-- FRASE -->
+  <section class="statement wrap" id="frase">
+    <span class="mono">Por qué invertir en tu web</span>
+    <p data-words>Una web no es un [gasto.]x Es tu mejor [vendedor:]hl atiende a las 3 de la mañana, nunca se cansa y le habla a cada cliente como si fuera el único.</p>
+  </section>
+
   <!-- SERVICIOS -->
   <section class="services sec wrap" id="servicios">
     <svg class="topo" id="topo" aria-hidden="true" preserveAspectRatio="none"></svg>
@@ -404,6 +634,115 @@ footer b{color:var(--ink)}
     </div>
   </section>
 
+  <!-- GALERÍA DE ESTILOS -->
+  <section class="gallery" id="estilos">
+    <div class="gal-stick">
+      <div class="gal-head">
+        <h2 class="rv" data-m="cut">Un estilo para<br><span class="serif">cada negocio.</span></h2>
+        <span class="gal-count"><span id="galN">01</span><small> / 05</small></span>
+      </div>
+      <div class="gal-track" id="galTrack">
+        <figure class="gal-card">
+          <div class="mock m-dental">
+            <div class="bar"><span class="logo">Sonríe<i>.</i></span><nav><span>Tratamientos</span><span>Equipo</span><span>Citas</span></nav></div>
+            <div class="txt"><h3>Tu sonrisa, <em>sin miedo.</em></h3><p>Odontología tranquila: te explicamos todo antes de empezar.</p><span class="cta">Agenda tu cita</span></div>
+            <div class="blob"><svg viewBox="0 0 24 24"><path d="M7 2c-3 0-5 2.3-5 5.6 0 3 1.4 5 2.2 8.2.7 2.8 1.2 6.2 3 6.2 1.6 0 1.8-3.5 2.4-5.4.5-1.6 1-2.1 2.4-2.1s1.9.5 2.4 2.1c.6 1.9.8 5.4 2.4 5.4 1.8 0 2.3-3.4 3-6.2.8-3.2 2.2-5.2 2.2-8.2C22 4.3 20 2 17 2c-2 0-3 1-5 1S9 2 7 2z"/></svg></div>
+            <div class="chip" style="left:44cqw;top:42cqw"><b>Primera consulta</b>30 min · sin costo extra</div>
+            <div class="chip" style="right:4cqw;top:12cqw;animation-delay:-2s"><b>Hoy 5:30 pm</b>Lugar disponible</div>
+          </div>
+          <figcaption><b>Clínica dental</b><span class="mono">Calma · Confianza</span></figcaption>
+        </figure>
+        <figure class="gal-card">
+          <div class="mock m-barber">
+            <div class="bar"><span class="logo">FILO</span><nav><span>Servicios</span><span>Barberos</span><span>Reservar</span></nav></div>
+            <div class="info"><p class="t">Corte, barba<br>y un buen rato.</p><p>Reserva tu silla en 20 segundos. Sin esperar.</p><span class="cta">Reserva tu silla</span></div>
+            <div class="pole"></div>
+            <div class="big">FI<span>LO</span></div>
+          </div>
+          <figcaption><b>Barbería</b><span class="mono">Oficio · Carácter</span></figcaption>
+        </figure>
+        <figure class="gal-card">
+          <div class="mock m-home">
+            <div class="bar"><span class="logo">Casa Nativa</span><nav><span>Comprar</span><span>Rentar</span><span>Vender</span></nav></div>
+            <h3>Vive donde <em>todo empieza.</em></h3>
+            <div class="arches"><div class="arch"></div><div class="arch" style="--d:-2s"></div><div class="arch"></div></div>
+            <div class="search"><span>Zona</span><span>Tipo</span><span>Presupuesto</span><b>Buscar</b></div>
+          </div>
+          <figcaption><b>Inmobiliaria</b><span class="mono">Aspiración · Calidez</span></figcaption>
+        </figure>
+        <figure class="gal-card">
+          <div class="mock m-gym">
+            <div class="bar"><span class="logo">PULSO</span><nav><span>Clases</span><span>Planes</span><span>Coaches</span></nav></div>
+            <div class="big">PUL<span>SO</span></div>
+            <svg class="ekg" viewBox="0 0 600 100" preserveAspectRatio="none"><path d="M0 60 H170 L190 60 L205 20 L222 95 L238 8 L255 70 L270 60 H420 L438 60 L450 35 L465 80 L478 60 H600"/></svg>
+            <div class="row"><span>Tu primera clase es de prueba</span><b>Empieza hoy</b></div>
+          </div>
+          <figcaption><b>Gimnasio</b><span class="mono">Energía · Ritmo</span></figcaption>
+        </figure>
+        <figure class="gal-card">
+          <div class="mock m-taco">
+            <div class="bar"><span class="logo">BRASA</span><nav><span>Menú</span><span>Sucursales</span><span>Pedir</span></nav></div>
+            <h3>Tacos al <em>carbón,</em> como en casa.</h3>
+            <svg class="badge" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="circ" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"/></defs><text><textPath href="#circ">• PIDE POR WHATSAPP • LLEGA CALIENTITO </textPath></text></svg>
+            <div class="plate">🌮</div>
+            <span class="cta">Ver el menú →</span>
+          </div>
+          <figcaption><b>Taquería</b><span class="mono">Antojo · Alegría</span></figcaption>
+        </figure>
+      </div>
+      <div class="gal-bar"><i id="galBar"></i></div>
+    </div>
+  </section>
+
+  <!-- RECORRIDO DEL CLIENTE -->
+  <section class="sec wrap journey" id="recorrido">
+    <div class="sec-head">
+      <h2 class="rv" data-m="cut">Así te compra<br><span class="serif">un cliente.</span></h2>
+      <p class="rv" data-m="land">La web y el WhatsApp trabajan juntos. Tú solo ves la venta.</p>
+    </div>
+    <div class="j-grid">
+      <div class="j-steps">
+        <div class="j-step" data-s="0"><span class="n">01</span><h3>Te encuentra</h3><p>Ve tu publicación, le da curiosidad y toca el link.</p></div>
+        <div class="j-step" data-s="1"><span class="n">02</span><h3>Te conoce</h3><p>En segundos entiende qué vendes y por qué tú, no el de enfrente.</p></div>
+        <div class="j-step" data-s="2"><span class="n">03</span><h3>Te escribe</h3><p>Un botón y ya está en tu WhatsApp, con su pregunta lista.</p></div>
+        <div class="j-step" data-s="3"><span class="n">04</span><h3>Le responden al instante</h3><p>El agente contesta con la información de tu negocio, aunque sean las 11 de la noche.</p></div>
+        <div class="j-step" data-s="4"><span class="n">05</span><h3>Compra</h3><p>Reserva confirmada. A ti te llega el aviso.</p></div>
+      </div>
+      <div class="j-phone-wrap">
+        <div class="phone" id="phone" aria-hidden="true">
+          <div class="screen">
+            <div class="toast" id="toast"><small>NUEVA RESERVA</small><b>Ana · mesa para 4</b>Hoy 8:00 pm</div>
+            <div class="scr s-feed on" data-scr="0">
+              <div class="who"><i></i>cerro.cafe</div>
+              <div class="img"><div class="cup"><span class="heart"></span></div></div>
+              <div class="acts">♡ ◯ ➤</div>
+              <div class="cap"><b>cerro.cafe</b> Tostado esta mañana. Mesa para cata los viernes ☕</div>
+              <span class="link">🔗 cerrocafe.mx</span>
+            </div>
+            <div class="scr s-web" data-scr="1">
+              <span class="mono">Tostado hoy · 06:12 am</span>
+              <h4>Café que se queda <i>contigo.</i></h4>
+              <p>Granos de altura, tostados en casa cada mañana.</p>
+              <div class="cup"><span class="heart"></span></div>
+              <span class="wa">Reservar por WhatsApp</span>
+            </div>
+            <div class="scr s-chat" data-scr="2">
+              <div class="top"><i></i><div><b>Cerro Café</b><small>en línea</small></div></div>
+              <div class="msgs">
+                <div class="msg me" data-at="2">Hola, ¿tienen mesa para 4 hoy a las 8? <small>19:42</small></div>
+                <div class="msg bot typing" data-at="3" data-until="3"><span></span><span></span><span></span></div>
+                <div class="msg bot" data-at="3" data-delay="1400">¡Hola! ☕ Sí, tenemos mesa a las 8:00 pm. ¿A nombre de quién la reservo? <small>19:42</small></div>
+                <div class="msg me" data-at="4">Ana <small>19:43</small></div>
+                <div class="msg bot" data-at="4" data-delay="700">Listo, Ana ✅ Mesa para 4, hoy 8:00 pm. ¡Te esperamos! <small>19:43</small></div>
+              </div>
+              <div class="inp">Mensaje</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- CASO NOCTRA -->
   <section class="case wrap" id="trabajo">
     <div class="case-stick">
@@ -418,6 +757,29 @@ footer b{color:var(--ink)}
         <div class="vinyl"></div>
       </div>
       <div class="case-progress" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  <!-- INVERSIÓN -->
+  <section class="sec wrap" id="inversion">
+    <div class="sec-head">
+      <h2 class="rv" data-m="cut">No es gasto.<br>Es <span class="serif">inversión.</span></h2>
+      <p class="rv" data-m="land">Mueve los números de tu negocio y mira lo que vale que tu web convenza a un poquito más de gente.</p>
+    </div>
+    <div class="calc">
+      <div class="ctrl">
+        <label><span class="row"><span>Visitas a tu web al mes</span><output id="oV"></output></span><input type="range" id="iV" min="100" max="20000" step="100" value="1500"></label>
+        <label><span class="row"><span>Lo que gasta un cliente en promedio</span><output id="oT"></output></span><input type="range" id="iT" min="50" max="20000" step="50" value="600"></label>
+        <label><span class="row"><span>Clientes extra de cada 100 visitas</span><output id="oC"></output></span><input type="range" id="iC" min="0.5" max="5" step="0.5" value="1"></label>
+      </div>
+      <div class="result glass">
+        <span class="mono">Ventas extra al mes</span>
+        <div class="money"><span id="money">$0</span><small>MXN</small></div>
+        <p class="year">En un año: <b id="yearM">$0</b> · <span id="clients">0</span> clientes nuevos al mes</p>
+        <div class="bars" id="bars"></div>
+        <div class="bars-l mono"><span>Mes 1</span><span>Acumulado a 12 meses</span></div>
+        <p class="note">Ejemplo con los números que tú pongas. El resultado real depende de tu negocio; no es una promesa.</p>
+      </div>
     </div>
   </section>
 
@@ -703,9 +1065,119 @@ document.querySelectorAll('.faq details').forEach(d => {
   });
 });
 
+/* ─── Cursor que sigue con retraso ─── */
+const cursor = document.getElementById('cursor');
+if (matchMedia('(hover:hover)').matches && !reduce) {
+  let cx = -100, cy = -100, mx = -100, my = -100;
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+  document.addEventListener('pointerover', e => {
+    cursor.classList.toggle('big', !!e.target.closest('a,button,summary,input,.mock'));
+    cursor.classList.toggle('hide', !!e.target.closest('#stage'));
+  });
+  (function loop() { cx += (mx - cx) * .2; cy += (my - cy) * .2; cursor.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
+} else cursor.remove();
+
+/* ─── Marquesina: siempre se mueve, acelera y se inclina con el scroll ─── */
+const rows = [...document.querySelectorAll('.mq-row')];
+rows.forEach(r => { r.innerHTML += r.innerHTML + r.innerHTML; });
+let lastY = scrollY, vel = 0, mqOff = 0;
+(function mq() {
+  const dy = scrollY - lastY; lastY = scrollY;
+  vel += (dy - vel) * .1;
+  mqOff += reduce ? 0 : 0.6 + Math.abs(vel) * .35;
+  rows.forEach(r => {
+    const w = r.scrollWidth / 3, dir = +r.dataset.speed;
+    const x = -((mqOff * (dir > 0 ? 1 : 1.15)) % w);
+    r.style.transform = `translateX(${dir > 0 ? x : -w - x}px) skewX(${clamp(-vel * .4, -12, 12)}deg)`;
+  });
+  requestAnimationFrame(mq);
+})();
+
+/* ─── Frase que se enciende palabra por palabra ─── */
+const stP = document.querySelector('[data-words]');
+stP.innerHTML = stP.textContent.trim().split(/\s+(?![^\[]*\])/).map(t => {
+  const m = t.match(/^\[(.+)\](\w+)$/);
+  return m ? `<span class="w ${m[2]}">${m[1]}</span>` : `<span class="w">${t}</span>`;
+}).join(' ');
+const words = [...stP.querySelectorAll('.w')];
+function statement() {
+  const r = stP.getBoundingClientRect(), p = clamp((innerHeight * .85 - r.top) / (r.height + innerHeight * .35));
+  const n = Math.round(p * words.length);
+  words.forEach((w, i) => w.classList.toggle('on', i < n));
+}
+
+/* ─── Galería horizontal anclada ─── */
+const gal = document.getElementById('estilos'), track = document.getElementById('galTrack'), galN = document.getElementById('galN'), galBar = document.getElementById('galBar');
+const galDist = () => { const last = track.lastElementChild; return Math.max(0, last.offsetLeft + last.offsetWidth + parseFloat(getComputedStyle(track).paddingRight) - innerWidth); };
+function sizeGallery() { gal.style.height = (galDist() + innerHeight * 1.15) + 'px'; }
+function gallery() {
+  const r = gal.getBoundingClientRect(), dist = galDist(), p = clamp(-r.top / (gal.offsetHeight - innerHeight));
+  track.style.transform = `translateX(${-p * dist}px)`;
+  galBar.style.width = p * 100 + '%';
+  galN.textContent = String(Math.min(5, 1 + Math.floor(p * 4.999))).padStart(2, '0');
+}
+
+/* ─── Inclinación al pasar el cursor (mockups y tarjetas) ─── */
+if (matchMedia('(hover:hover)').matches && !reduce) document.querySelectorAll('.mock').forEach(el => {
+  el.addEventListener('pointermove', e => { const b = el.getBoundingClientRect(); el.style.setProperty('--ry', ((e.clientX - b.left) / b.width - .5) * 10 + 'deg'); el.style.setProperty('--rx', -((e.clientY - b.top) / b.height - .5) * 8 + 'deg'); });
+  el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+});
+
+/* ─── Recorrido: el teléfono cambia según el paso ─── */
+const jSteps = [...document.querySelectorAll('.j-step')], scrs = [...document.querySelectorAll('.scr')], msgs = [...document.querySelectorAll('.msg')];
+const toast = document.getElementById('toast'), phone = document.getElementById('phone');
+let jCur = -1, msgTimers = [];
+function setStep(s) {
+  if (s === jCur) return; jCur = s;
+  jSteps.forEach((el, i) => el.classList.toggle('on', i === s));
+  const screen = s <= 1 ? s : 2;
+  scrs.forEach(el => el.classList.toggle('on', +el.dataset.scr === screen));
+  phone.classList.toggle('flat', s % 2 === 1);
+  msgTimers.forEach(clearTimeout); msgTimers = [];
+  msgs.forEach(m => {
+    const at = +m.dataset.at, until = m.dataset.until, delay = +m.dataset.delay || 0;
+    const show = s >= at && !(until && s > +until);
+    if (!show) { m.classList.remove('in'); m.style.display = until ? 'none' : ''; return; }
+    if (s === at && delay) {
+      m.classList.remove('in');
+      msgTimers.push(setTimeout(() => { m.classList.add('in'); const t = msgs.find(x => x.dataset.until && +x.dataset.at === at); if (t) t.style.display = 'none'; }, reduce ? 0 : delay));
+    } else { m.style.display = ''; requestAnimationFrame(() => m.classList.add('in')); }
+    if (until && s === at) { m.style.display = ''; requestAnimationFrame(() => m.classList.add('in')); }
+  });
+  toast.classList.toggle('in', s === 4);
+  if (s === 4) { toast.classList.remove('in'); msgTimers.push(setTimeout(() => toast.classList.add('in'), reduce ? 0 : 1300)); }
+}
+function journey() {
+  const mid = innerHeight * (innerWidth < 700 ? .72 : .55); let s = 0;
+  jSteps.forEach((el, i) => { if (el.getBoundingClientRect().top < mid) s = i; });
+  setStep(s);
+}
+
+/* ─── Calculadora de inversión ─── */
+const iV = document.getElementById('iV'), iT = document.getElementById('iT'), iC = document.getElementById('iC');
+const fmt = n => '$' + Math.round(n).toLocaleString('es-MX');
+const bars = document.getElementById('bars'); bars.innerHTML = '<i></i>'.repeat(12);
+const barEls = [...bars.children];
+const moneyEl = document.getElementById('money'); let shown = 0, target = 0, calcSeen = false;
+function calc() {
+  [iV, iT, iC].forEach(i => i.style.setProperty('--f', (i.value - i.min) / (i.max - i.min) * 100 + '%'));
+  document.getElementById('oV').textContent = (+iV.value).toLocaleString('es-MX');
+  document.getElementById('oT').textContent = fmt(iT.value);
+  document.getElementById('oC').textContent = iC.value;
+  const clients = iV.value * iC.value / 100; target = clients * iT.value;
+  document.getElementById('clients').textContent = Math.round(clients).toLocaleString('es-MX');
+  document.getElementById('yearM').textContent = fmt(target * 12);
+  if (calcSeen) barEls.forEach((b, i) => b.style.height = (8 + (i + 1) / 12 * 92) + '%');
+}
+(function count() { shown += (target - shown) * .12; if (Math.abs(target - shown) < 1) shown = target; if (calcSeen) moneyEl.textContent = fmt(shown); requestAnimationFrame(count); })();
+[iV, iT, iC].forEach(i => i.addEventListener('input', () => { calc(); barEls.forEach((b, k) => b.animate([{ transform: 'scaleY(.92)' }, { transform: 'none' }], { duration: 500, delay: k * 18, easing: 'cubic-bezier(.16,1,.3,1)' })); }));
+new IntersectionObserver(([en], o) => { if (en.isIntersecting) { calcSeen = true; shown = 0; calc(); barEls.forEach((b, i) => b.style.transitionDelay = i * 60 + 'ms'); setTimeout(() => barEls.forEach(b => b.style.transitionDelay = '0ms'), 1500); o.disconnect(); } }, { threshold: .35 }).observe(document.querySelector('.calc'));
+calc();
+
 /* ─── Loop de scroll ─── */
 let ticking = false;
-function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(() => { spy(); caseScroll(); stageTilt(); ticking = false; }); }
+function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(() => { spy(); caseScroll(); stageTilt(); statement(); gallery(); journey(); ticking = false; }); }
+sizeGallery(); addEventListener('resize', sizeGallery); document.fonts.ready.then(sizeGallery);
 addEventListener('scroll', onScroll, { passive: true });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { buildTopo(); refreshGlass(); onScroll(); }, 150); });
 document.fonts.ready.then(() => { buildTopo(); refreshGlass(); onScroll(); });
