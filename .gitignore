@@ -1,5 +1,8 @@
-# Solo se publica la web (index.html). Lo demás es de trabajo interno.
+# Solo se publica la web (index.html) y archivos de SEO/verificación. Lo demás es de trabajo interno.
 *
 !index.html
+!googled058e8be86aeafcb.html
+!robots.txt
+!sitemap.xml
 !.gitignore
 !.nojekyll
