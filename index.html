@@ -85,7 +85,19 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<script>
+/* modo ligero: equipos con pocos núcleos o poca memoria, ahorro de datos o red lenta.
+   ?lite=1 lo fuerza, ?lite=0 lo apaga (también apaga el cambio automático por fps). */
+(function () {
+  var d = document.documentElement, n = navigator, c = n.connection || {}, q = location.search;
+  var cores = n.hardwareConcurrency || 8, mem = n.deviceMemory || 8;
+  var lite = /lite=1/.test(q) || (!/lite=0/.test(q) && (cores <= 2 || mem <= 2 || (cores <= 4 && mem <= 4) || c.saveData || /2g|3g/.test(c.effectiveType || '')));
+  if (lite) d.classList.add('lite');
+  if (/lite=0/.test(q)) d.classList.add('full');
+})();
+</script>
 <style>
 :root{
   --bg:#0c0c0e; --bg-2:#141417; --ink:#f2ede4; --muted:#9a968e; --line:rgba(242,237,228,.12);
@@ -483,6 +495,18 @@ body.xray #goo{opacity:.15}
 body.xray img,body.xray .mock,body.xray .stage .site{filter:grayscale(1) opacity(.35)}
 body.xray .btn-accent{background:transparent;color:#9db9ff;box-shadow:inset 0 0 0 1px var(--blue)}
 
+/* ── rendimiento ── */
+.screen .chn:not(.on) *,.screen .chn:not(.on) *::before,.screen .chn:not(.on) *::after{animation-play-state:paused}
+#inversion,#preguntas,#contacto,footer{content-visibility:auto;contain-intrinsic-size:auto 900px}
+/* modo ligero: lo mismo, sin los efectos que más cuestan */
+.lite .grain,.lite #swarm,.lite #loader{display:none}
+.lite .a-chip,.lite .m-dental .chip{-webkit-backdrop-filter:none;backdrop-filter:none}
+.lite .a-chip{background:rgba(24,16,11,.88)}
+.lite .m-dental .chip{background:rgba(255,255,255,.92)}
+.lite .m-gym svg.ekg path{filter:none}
+.lite .screen .fx{transition:none}
+.lite .lens::before{filter:none}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}.rv{opacity:1;transform:none}.line>span{transform:none}}
 
 @media (max-width:980px){
@@ -772,6 +796,14 @@ const seg = (p, a, b) => clamp((p - a) / (b - a));
 const easeIn = t => t * t, easeOut = t => 1 - (1 - t) * (1 - t);
 const NS = 'http://www.w3.org/2000/svg';
 let mobile = innerWidth < 760;
+const raiz = document.documentElement;
+let lite = raiz.classList.contains('lite');
+function activarLite() { // se llama si el equipo no aguanta (fps bajos)
+  if (lite) return; lite = true; raiz.classList.add('lite');
+  sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, sw.width, sw.height);
+}
+const enVista = {}; // qué secciones están en pantalla: lo que no se ve no se calcula
+function vigilar(el, k, margen = '0px') { enVista[k] = true; new IntersectionObserver(([en]) => enVista[k] = en.isIntersecting, { rootMargin: margen }).observe(el); }
 
 /* ─── odómetro (técnica Bruma): cada dígito es una columna 0-9 que se desliza ─── */
 function odometro(el, texto) {
@@ -808,7 +840,7 @@ imanes.forEach(m => {
 function entrar() { document.body.classList.add('ready'); setTimeout(arrancarHero, 400); }
 (function loader() {
   const L = $('#loader');
-  if (reduce) { L.remove(); entrar(); return; }
+  if (reduce || lite) { L.remove(); entrar(); return; }
   const drop = L.querySelector('.drop'), fill = L.querySelector('.fill');
   const cover = Math.hypot(innerWidth, innerHeight) / 20 * 1.1;
   drop.animate([{ transform: `translateY(${-innerHeight * .6}px)` }, { transform: 'translateY(0)' }], { duration: 650, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' }).finished
@@ -825,7 +857,10 @@ let R0 = Math.min(innerWidth, innerHeight) * (mobile ? .2 : .15);
 for (let i = 0; i < 7; i++) {
   const c = document.createElementNS(NS, 'circle'); const r = i === 0 ? R0 : R0 * (.28 + Math.random() * .3);
   c.setAttribute('r', r.toFixed(1)); blobsG.appendChild(c);
-  B.push({ c, a: Math.random() * 6.28, sp: .3 + Math.random() * .6, d: R0 * (.5 + Math.random() * .7), x: innerWidth * .56, y: innerHeight * .36 });
+  const b = { c, a: Math.random() * 6.28, sp: .3 + Math.random() * .6, d: R0 * (.5 + Math.random() * .7) };
+  b.x = innerWidth * .56 + (i ? Math.cos(b.a) * b.d : 0); b.y = innerHeight * .36 + (i ? Math.sin(b.a * 1.3) * b.d * .8 : 0);
+  c.setAttribute('cx', b.x.toFixed(1)); c.setAttribute('cy', b.y.toFixed(1)); // pose de reposo (el modo ligero se queda aquí)
+  B.push(b);
 }
 const centro = { x: innerWidth * .56, y: innerHeight * .36 };
 
@@ -834,7 +869,7 @@ const sw = $('#swarm'), sx = sw.getContext('2d');
 const ROLES = ['Diseño', 'Código', 'Textos', 'Motion', 'SEO', 'Foto IA', 'WhatsApp', 'Celular', 'Tu cliente', 'Velocidad'];
 const COLS = ['#d4ff3a', '#2f6bff', '#ff6a3d', '#f2ede4', '#b23ad6', '#1aa35a'];
 let agentes = [];
-function sizeSw() { const d = Math.min(devicePixelRatio, 2), r = hero.getBoundingClientRect(); sw.width = r.width * d; sw.height = r.height * d; sx.setTransform(d, 0, 0, d, 0, 0); }
+function sizeSw() { const d = Math.min(devicePixelRatio, 1.5), r = hero.getBoundingClientRect(); sw.width = r.width * d; sw.height = r.height * d; sx.setTransform(d, 0, 0, d, 0, 0); }
 function crearAgentes() { agentes = ROLES.slice(0, mobile ? 5 : ROLES.length).map((n, i) => ({ n, c: COLS[i % COLS.length], x: Math.random() * innerWidth, y: Math.random() * innerHeight, vx: 0, vy: 0, ph: Math.random() * 6.28, trail: [] })); }
 sizeSw(); crearAgentes();
 function flecha(x, y, c) { sx.save(); sx.translate(x, y); sx.fillStyle = c; sx.strokeStyle = '#0c0c0e'; sx.lineWidth = 1.5; sx.beginPath(); sx.moveTo(0, 0); sx.lineTo(0, 17); sx.lineTo(4.5, 12.5); sx.lineTo(8, 20); sx.lineTo(11, 18.6); sx.lineTo(7.6, 11.6); sx.lineTo(13.5, 11.6); sx.closePath(); sx.fill(); sx.stroke(); sx.restore(); }
@@ -937,7 +972,8 @@ function medirMesa() {
   });
 }
 function pintarMesa() { // se dibuja con código una sola vez y se guarda como imagen
-  const S = mobile ? 1400 : 2200, c = document.createElement('canvas'); c.width = c.height = S;
+  const S = lite ? 900 : mobile ? 1400 : 2200, c = document.createElement('canvas'); c.width = c.height = S;
+  const esc = lite ? S / 1400 : 1, dens = esc * esc; // modo ligero: lienzo chico con el mismo aspecto que en celular
   const x = c.getContext('2d'), r = S / 2; let semilla = 7; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
   x.translate(r, r);
   const g0 = x.createRadialGradient(0, -r * .3, r * .05, 0, 0, r); g0.addColorStop(0, '#26262c'); g0.addColorStop(1, '#0f0f12');
@@ -945,11 +981,11 @@ function pintarMesa() { // se dibuja con código una sola vez y se guarda como i
   x.save(); x.beginPath(); x.arc(0, 0, r * .93, 0, 7); x.clip();
   // terrazo: lascas de colores
   const cols = ['rgba(242,237,228,', 'rgba(212,255,58,', 'rgba(140,140,150,', 'rgba(47,107,255,'];
-  for (let i = 0; i < 2600; i++) { const a = azar() * 7, d = Math.sqrt(azar()) * r * .93, s = 2 + azar() * (azar() < .1 ? 22 : 9), c0 = cols[azar() < .62 ? 2 : azar() < .7 ? 0 : azar() < .8 ? 1 : 3];
+  for (let i = 0; i < 2600 * dens; i++) { const a = azar() * 7, d = Math.sqrt(azar()) * r * .93, s = (2 + azar() * (azar() < .1 ? 22 : 9)) * esc, c0 = cols[azar() < .62 ? 2 : azar() < .7 ? 0 : azar() < .8 ? 1 : 3];
     x.save(); x.translate(Math.cos(a) * d, Math.sin(a) * d); x.rotate(azar() * 7); x.fillStyle = c0 + (.18 + azar() * .4) + ')';
     x.beginPath(); x.moveTo(-s, 0); x.lineTo(0, -s * .6); x.lineTo(s * .9, -s * .1); x.lineTo(s * .3, s * .7); x.closePath(); x.fill(); x.restore(); }
   for (let k = 1; k < 9; k++) { x.strokeStyle = `rgba(242,237,228,${.03 + (k % 3 === 0 ? .04 : 0)})`; x.lineWidth = 1.2; x.beginPath(); x.arc(0, 0, r * .93 * k / 9, 0, 7); x.stroke(); }
-  for (let i = 0; i < 16000; i++) { const a = azar() * 7, d = Math.sqrt(azar()) * r * .93, t = azar() * 2; x.fillStyle = azar() < .5 ? `rgba(0,0,0,${azar() * .4})` : `rgba(255,255,255,${azar() * .08})`; x.fillRect(Math.cos(a) * d, Math.sin(a) * d, t, t); }
+  for (let i = 0; i < 16000 * dens; i++) { const a = azar() * 7, d = Math.sqrt(azar()) * r * .93, t = azar() * 2; x.fillStyle = azar() < .5 ? `rgba(0,0,0,${azar() * .4})` : `rgba(255,255,255,${azar() * .08})`; x.fillRect(Math.cos(a) * d, Math.sin(a) * d, t, t); }
   x.restore();
   const g2 = x.createRadialGradient(0, 0, r * .9, 0, 0, r); g2.addColorStop(0, '#1c1c21'); g2.addColorStop(1, '#07070a');
   x.fillStyle = g2; x.beginPath(); x.arc(0, 0, r, 0, 7); x.arc(0, 0, r * .93, 0, 7, true); x.fill();
@@ -977,7 +1013,8 @@ function mostrarServ(i) {
   if (actual < 0) pintar(); else { nom.classList.remove('dentro'); nom.classList.add('saliendo'); ficha.classList.add('cambiando'); mostrarServ.t = setTimeout(pintar, 280); }
   actual = i;
 }
-const servTop = () => serv.getBoundingClientRect().top + scrollY;
+const pos = {}; // posiciones medidas una vez (y al cambiar tamaño), no en cada cuadro
+const servTop = () => pos.serv;
 function irServ(i) { scrollTo({ top: servTop() + i * M.tramo, behavior: reduce ? 'auto' : 'smooth' }); }
 let fVis = 0, elastico = 0, arrastre = null, estallido = { x: 0, v: 0 };
 function revolver() { if (!reduce) estallido.v += 9; }
@@ -1058,13 +1095,13 @@ function pintarEstatica() {
   const W = 160, H = 110; if (est.width !== W) { est.width = W; est.height = H; }
   const id = eg.createImageData(W, H); for (let k = 0; k < id.data.length; k += 4) { const v = Math.random() * 255; id.data[k] = id.data[k + 1] = id.data[k + 2] = v; id.data[k + 3] = 255; } eg.putImageData(id, 0, 0);
 }
-const trabTop = () => trab.getBoundingClientRect().top + scrollY;
-function irCanal(i) { const len = trab.offsetHeight - innerHeight; scrollTo({ top: trabTop() + len * (i + .5) / CH.length, behavior: reduce ? 'auto' : 'smooth' }); }
+const trabTop = () => pos.trab;
+function irCanal(i) { const len = pos.trabLen; scrollTo({ top: trabTop() + len * (i + .5) / CH.length, behavior: reduce ? 'auto' : 'smooth' }); }
 $('#knob').onclick = () => irCanal((chI + 1) % CH.length);
 $('#knob2').onclick = () => irCanal((chI - 1 + CH.length) % CH.length);
 function pintarTele(dt) {
-  const r = trab.getBoundingClientRect(), len = trab.offsetHeight - innerHeight, p = clamp(-r.top / len);
-  if (r.top < innerHeight && r.bottom > 0) setCanal(Math.min(CH.length - 1, Math.floor(p * CH.length)));
+  const p = clamp((scrollY - pos.trab) / pos.trabLen);
+  setCanal(Math.min(CH.length - 1, Math.floor(p * CH.length)));
   const acc = -120 * (perilla.a - perilla.t) - 9 * perilla.v; perilla.v += acc * dt; perilla.a += perilla.v * dt; // perilla con resorte
   $('#knob').style.transform = `rotate(${reduce ? perilla.t : perilla.a}deg)`;
   pintarEstatica();
@@ -1110,15 +1147,16 @@ addEventListener('keydown', e => { if (e.key.toLowerCase() === 'x' && !e.target.
 /* ═══ un solo bucle: todo sale de la posición del scroll (técnica Bruma) ═══ */
 let antes = performance.now();
 function bucle(ahora) {
-  const dt = Math.min(.05, (ahora - antes) / 1000); antes = ahora; const t = ahora / 1000;
-  // cursor
-  cx = lerp(cx, ptr.x, .3); cy = lerp(cy, ptr.y, .3); cursor.style.transform = `translate(${cx}px, ${cy}px)`;
+  const crudo = ahora - antes, dt = Math.min(.05, crudo / 1000); antes = ahora; const t = ahora / 1000;
+  // cursor (solo con mouse)
+  if (fine) { cx = lerp(cx, ptr.x, .3); cy = lerp(cy, ptr.y, .3); cursor.style.transform = `translate(${cx}px, ${cy}px)`; }
   // imanes con resorte (vuelven rebotando)
   imanes.forEach(m => { const ax = -140 * (m.x - m.tx) - 12 * m.vx, ay = -140 * (m.y - m.ty) - 12 * m.vy; m.vx += ax * dt; m.vy += ay * dt; m.x += m.vx * dt; m.y += m.vy * dt; m.el.style.transform = `translate(${m.x.toFixed(2)}px, ${m.y.toFixed(2)}px)`; });
   // hero
-  const hr = hero.getBoundingClientRect();
-  if (hr.bottom > 0) {
-    const tx = ptr.in && ptr.y < hr.bottom ? ptr.x : innerWidth * .56 + Math.sin(t * .4) * innerWidth * .08, ty = ptr.in && ptr.y < hr.bottom ? ptr.y - hr.top : innerHeight * .36 + Math.cos(t * .5) * innerHeight * .07;
+  // hero (en modo ligero la tinta se queda quieta: el filtro se pinta una vez y ya)
+  if (enVista.hero && !lite) {
+    const hTop = pos.hero - scrollY, hBot = hTop + pos.heroH;
+    const tx = ptr.in && ptr.y < hBot ? ptr.x : innerWidth * .56 + Math.sin(t * .4) * innerWidth * .08, ty = ptr.in && ptr.y < hBot ? ptr.y - hTop : innerHeight * .36 + Math.cos(t * .5) * innerHeight * .07;
     centro.x += (tx - centro.x) * .05; centro.y += (ty - centro.y) * .05;
     B.forEach((b, i) => { b.a += b.sp * dt; const gx = i === 0 ? centro.x : centro.x + Math.cos(b.a) * b.d, gy = i === 0 ? centro.y : centro.y + Math.sin(b.a * 1.3) * b.d * .8;
       const k = i === 0 ? .1 : .035 + i * .006; b.x += (gx - b.x) * k; b.y += (gy - b.y) * k; b.c.setAttribute('cx', b.x.toFixed(1)); b.c.setAttribute('cy', b.y.toFixed(1)); });
@@ -1126,14 +1164,19 @@ function bucle(ahora) {
   }
   // marquesina
   const dy = scrollY - lastY; lastY = scrollY; vel += (dy - vel) * .1; mqOff += reduce ? 0 : 0.6 + Math.abs(vel) * .35;
-  rows.forEach(r => { const w = r.scrollWidth / 3, dir = +r.dataset.speed, x = -(mqOff % w); r.style.transform = `translateX(${dir > 0 ? x : -w - x}px) skewX(${clamp(-vel * .4, -12, 12)}deg)`; });
+  if (enVista.mq) rows.forEach((r, k) => { const w = pos.mq[k], dir = +r.dataset.speed, x = -(mqOff % w); r.style.transform = `translateX(${dir > 0 ? x : -w - x}px) skewX(${clamp(-vel * .4, -12, 12)}deg)`; });
   // la gota
-  const gr = gota.getBoundingClientRect(); if (gr.top < innerHeight && gr.bottom > 0) { const p = clamp(-gr.top / (gota.offsetHeight - innerHeight)); gP = reduce ? p : gP + (p - gP) * (1 - Math.exp(-dt * 8)); pintarGota(gP); }
+  if (enVista.gota) { const p = clamp((scrollY - pos.gota) / pos.gotaLen); gP = reduce ? p : gP + (p - gP) * (1 - Math.exp(-dt * 8)); pintarGota(gP); }
   // mesa y tele
-  const sr = serv.getBoundingClientRect(); if (sr.top < innerHeight * 1.2 && sr.bottom > -innerHeight * .2) pintarServ(dt, t);
-  pintarTele(dt);
+  if (enVista.serv) pintarServ(dt, t);
+  if (enVista.trab) pintarTele(dt);
+  // si el equipo no da ni 33 fps, pasa solo al modo ligero
+  if (!lite && !forzado && !document.hidden && document.body.classList.contains('ready')) {
+    muestras.push(crudo); if (muestras.length >= 90) { muestras.sort((a, b) => a - b); if (muestras[45] > 30) activarLite(); muestras = []; }
+  }
   requestAnimationFrame(bucle);
 }
+const forzado = raiz.classList.contains('full'); let muestras = [];
 
 /* ─── Mapa de desplazamiento: lente convexa (borde que dobla todo) ─── */
 function lensMap(size = 256) {
@@ -1154,9 +1197,10 @@ function lensMap(size = 256) {
   const tag = document.getElementById('tagAfter'), hint = document.getElementById('hint');
   const filter = document.getElementById('lensFilter'), map = document.getElementById('lensMap');
   const dms = [...filter.querySelectorAll('feDisplacementMap')];
-  map.setAttribute('href', lensMap());
-  const supportsFilter = !/^((?!chrome|android).)*safari/i.test(navigator.userAgent); // Safari: sin refracción SVG, solo lente
-  if (supportsFilter) after.style.filter = 'url(#lensFilter)';
+  const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent); // Safari: sin refracción SVG, solo lente
+  const conFiltro = () => !safari && !lite; // en modo ligero tampoco: es el efecto más caro de la página
+  if (conFiltro()) { map.setAttribute('href', lensMap()); after.style.filter = 'url(#lensFilter)'; }
+  let ultimo = '';
   let W = 0, H = 0, barH = 0, R = 0, tx = .62, ty = .55, x = .62, y = .55, r = 0, tr = 0, hovering = false, dragging = false, t0 = performance.now(), visible = true;
   const measure = () => { const b = stage.getBoundingClientRect(); W = b.width; H = b.height; barH = W * .032; R = Math.max(64, W * .16); };
   measure(); addEventListener('resize', measure);
@@ -1179,13 +1223,17 @@ function lensMap(size = 256) {
   function frame(now) {
     requestAnimationFrame(frame);
     if (!visible || !W) return;
-    if (!hovering && !dragging) { // deambula solo para que se descubra
+    if (!hovering && !dragging) { // deambula solo para que se descubra (en modo ligero se queda quieta)
       const t = (now - t0) / 1000;
-      tx = .5 + Math.sin(t * .45) * .26 + Math.sin(t * 1.1) * .04; ty = .56 + Math.sin(t * .7 + 1) * .16;
+      if (lite) { tx = .62; ty = .55; } else { tx = .5 + Math.sin(t * .45) * .26 + Math.sin(t * 1.1) * .04; ty = .56 + Math.sin(t * .7 + 1) * .16; }
     }
     const k = reduce ? 1 : (hovering || dragging ? .2 : .06);
     x += (tx - x) * k; y += (ty - y) * k; r += (tr * R - r) * (reduce ? 1 : .09);
     const px = x * W, py = y * H, ay = py - barH; // coords dentro de .after
+    const firma = `${px.toFixed(1)},${py.toFixed(1)},${r.toFixed(1)},${lite}`;
+    if (firma === ultimo) return; ultimo = firma; // nada se movió: no repintar
+    const supportsFilter = conFiltro();
+    if (!supportsFilter) after.style.filter = 'none';
     after.style.clipPath = `circle(${r}px at ${px}px ${ay}px)`;
     lens.style.width = lens.style.height = r * 2 + 'px';
     lens.style.transform = `translate(${px - r}px, ${py - r}px)`;
@@ -1206,10 +1254,21 @@ function lensMap(size = 256) {
 
 
 
-function medirTodo() { mobile = innerWidth < 760; sizeSw(); medirGota(); medirMesa(); }
+function medirPos() {
+  const arriba = el => el.getBoundingClientRect().top + scrollY;
+  pos.hero = arriba(hero); pos.heroH = hero.offsetHeight;
+  pos.gota = arriba(gota); pos.gotaLen = Math.max(1, gota.offsetHeight - innerHeight);
+  pos.serv = arriba(serv);
+  pos.trab = arriba(trab); pos.trabLen = Math.max(1, trab.offsetHeight - innerHeight);
+  pos.mq = rows.map(r => r.scrollWidth / 3);
+}
+function medirTodo() { mobile = innerWidth < 760; sizeSw(); medirGota(); medirMesa(); medirPos(); }
+vigilar(hero, 'hero'); vigilar($('.marquee'), 'mq'); vigilar(gota, 'gota'); vigilar(serv, 'serv', '20% 0px'); vigilar(trab, 'trab');
 medirTodo(); mostrarServ(0);
-document.fonts.ready.then(() => { pintarMesa(); medirTodo(); });
+const ocioso = window.requestIdleCallback || (f => setTimeout(f, 200));
+document.fonts.ready.then(() => { medirTodo(); ocioso(pintarMesa); });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { R0 = Math.min(innerWidth, innerHeight) * (innerWidth < 760 ? .2 : .15); medirTodo(); pintarMesa(); }, 150); });
+new ResizeObserver(() => medirPos()).observe(document.querySelector('main')); // si algo cambia de alto (fuentes, acordeón)
 requestAnimationFrame(bucle);
 })();
 </script>
