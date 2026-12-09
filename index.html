@@ -25,12 +25,58 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "name": "Hockers weave",
-  "url": "https://hockersweave.com/",
-  "description": "Estudio de diseño web a medida y automatización de atención en WhatsApp en México.",
-  "areaServed": "MX",
-  "serviceType": ["Diseño web a medida", "Desarrollo web", "Automatización de WhatsApp"]
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://hockersweave.com/#website",
+      "url": "https://hockersweave.com/",
+      "name": "Hockers weave",
+      "alternateName": "hockersweave.com",
+      "inLanguage": "es-MX"
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://hockersweave.com/#business",
+      "name": "Hockers weave",
+      "url": "https://hockersweave.com/",
+      "logo": "https://hockersweave.com/assets/apple-touch-icon.png",
+      "image": "https://hockersweave.com/assets/compartir.png",
+      "telephone": "+524773973507",
+      "description": "Estudio de diseño web a medida y automatización de atención en WhatsApp en México.",
+      "areaServed": "MX",
+      "serviceType": ["Diseño web a medida", "Desarrollo web", "Automatización de WhatsApp"]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://hockersweave.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Cómo se calcula la inversión?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Te cotizamos en privado según el contenido, las funciones y las integraciones que necesites. La propuesta separa el desarrollo inicial de los servicios mensuales."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Usan plantillas?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Cada web parte de tu negocio: tu cliente, tus preguntas frecuentes y lo que te hace distinto."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo funciona el agente de WhatsApp?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Responde preguntas frecuentes con la información de tu negocio. Acordamos qué puede resolver y cuándo te pasa la conversación. Tiene instalación y mensualidad propias."
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
 <meta name="theme-color" content="#0c0c0e">
