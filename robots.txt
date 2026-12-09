@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://adrian-crypto13.github.io/qpages-web/sitemap.xml
+Sitemap: https://hockersweave.com/sitemap.xml
