@@ -1,0 +1,1651 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantumStation — Programa con IA y optimiza modelos en tu PC.</title>
+<meta name="description" content="QuantumStation reúne tus modelos locales y servicios de IA para programar y verificar cambios. Con AI Lab también puedes comprimir modelos abiertos, medir su precisión y exportarlos para usarlos en tu PC.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M48.18 41.76A20 20 0 1 1 48.18 18.24' fill='none' stroke='%23C3F53C' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M33 34L53 54' fill='none' stroke='%23C3F53C' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='30' r='4.5' fill='%23C3F53C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-void:#0e1213;
+  --bg-panel:#14191a;
+  --bg-elevated:#1b2123;
+  --bg-deep:#090c0d;
+  --ink-paper:#eef2e8;
+  --ink-ash:#98a194;
+  --ink-muted:#626b66;
+  --lime:#c3f53c;
+  --lime-dim:rgba(195,245,60,.14);
+  --amber:#f4b43a;
+  --amber-hover:#ffc352;
+  --on-amber:#171204;
+  --red:#f2665a;
+  --red-dim:rgba(242,102,90,.14);
+  --line:rgba(238,242,232,.09);
+  --line-hi:rgba(238,242,232,.19);
+  --sans:'Manrope',system-ui,-apple-system,sans-serif;
+  --serif:'Instrument Serif',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --ease-land:cubic-bezier(.19,1,.22,1);
+  --ease-whip:cubic-bezier(.34,1.38,.64,1);
+  --ease-snap:cubic-bezier(.2,0,0,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg-void);
+  color:var(--ink-paper);
+  font-family:var(--sans);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+::selection{background:var(--lime);color:#0e1213}
+
+/* Atmospheric backdrop so Liquid Glass always refracts real texture */
+.atmo{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(62vmax 48vmax at 78% 12%,rgba(195,245,60,.085),transparent 62%),
+    radial-gradient(48vmax 42vmax at 12% 76%,rgba(244,180,58,.05),transparent 60%),
+    linear-gradient(180deg,#0c1011 0%,#0e1213 45%,#0b0f10 100%);
+}
+.atmo::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(238,242,232,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(238,242,232,.028) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 85% 70% at 50% 20%,#000 35%,transparent 85%);
+}
+.atmo::after{
+  content:"";position:absolute;inset:-20%;
+  background:radial-gradient(circle at 50% 50%,rgba(195,245,60,.04),transparent 50%);
+  animation:breathe 14s ease-in-out infinite alternate;
+}
+@keyframes breathe{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
+
+/* Optical Liquid Glass material (refraction + specular rim, never grey flat blur) */
+.liquid-glass{
+  position:relative;
+  background:linear-gradient(155deg,rgba(255,255,255,.08) 0%,rgba(20,25,26,.68) 42%,rgba(14,18,19,.82) 100%);
+  backdrop-filter:url(#qs-liquid-glass) blur(14px) saturate(165%);
+  -webkit-backdrop-filter:blur(16px) saturate(165%);
+  border:1px solid rgba(238,242,232,.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.24),
+    inset 0 -1px 0 rgba(0,0,0,.55),
+    0 18px 44px rgba(0,0,0,.48),
+    0 0 0 1px rgba(195,245,60,.04);
+}
+.liquid-glass::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,rgba(195,245,60,.12) 0%,transparent 22%,transparent 78%,rgba(244,180,58,.10) 100%);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;-webkit-mask-composite:xor;
+  padding:1px;opacity:.75;
+}
+
+/* Container & section rhythm */
+.wrap{width:min(1220px,calc(100vw - 32px));margin-inline:auto}
+section{position:relative;padding:clamp(76px,9vw,124px) 0}
+.sec-head{display:grid;gap:14px;max-width:740px;margin-bottom:clamp(34px,4.5vw,56px)}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font:500 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-ash);
+}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.eyebrow .dot.red{background:var(--red);box-shadow:0 0 12px var(--red)}
+.eyebrow .dot.amber{background:var(--amber);box-shadow:0 0 12px var(--amber)}
+h1{
+  font-weight:800;font-size:clamp(2.45rem,4.9vw,4.25rem);
+  line-height:.98;letter-spacing:-.04em;text-wrap:balance;
+}
+h2{
+  font-weight:800;font-size:clamp(1.8rem,3.3vw,2.85rem);
+  line-height:1.05;letter-spacing:-.035em;text-wrap:balance;
+}
+h3{font-weight:700;font-size:1.18rem;letter-spacing:-.02em}
+.serif-it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--lime)}
+.lead{font-size:clamp(1rem,1.25vw,1.14rem);color:var(--ink-ash);max-width:58ch;line-height:1.6}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* Buttons — Amber reserved strictly for primary conversion CTA */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  height:44px;padding:0 20px;border-radius:999px;font-weight:700;font-size:14px;
+  cursor:pointer;border:1px solid transparent;white-space:nowrap;
+  transition:transform .22s var(--ease-land),background .18s var(--ease-snap),border-color .18s var(--ease-snap),box-shadow .22s var(--ease-land);
+}
+.btn:active{transform:scale(.965)}
+.btn-amber{
+  background:var(--amber);color:var(--on-amber);
+  box-shadow:0 10px 28px rgba(244,180,58,.24),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn-amber:hover{background:var(--amber-hover);box-shadow:0 14px 36px rgba(244,180,58,.36),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn-ghost{background:rgba(255,255,255,.03);border-color:var(--line-hi);color:var(--ink-paper)}
+.btn-ghost:hover{border-color:var(--lime);color:var(--lime);background:rgba(195,245,60,.05)}
+.btn-sm{height:36px;padding:0 15px;font-size:13px}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--lime);outline-offset:3px;
+}
+
+/* Floating Liquid Glass Navbar */
+.nav-wrap{position:fixed;top:16px;left:0;right:0;z-index:80;pointer-events:none;padding:0 16px}
+.nav-pill{
+  pointer-events:auto;
+  width:min(1160px,100%);margin:0 auto;height:58px;padding:0 10px 0 18px;border-radius:999px;
+  display:flex;align-items:center;gap:18px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15.5px;letter-spacing:-.02em}
+.brand svg{width:24px;height:24px;flex:none}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-links a{
+  font-size:13.5px;font-weight:600;color:var(--ink-ash);padding:8px 12px;border-radius:999px;
+  transition:color .16s var(--ease-snap),background .16s var(--ease-snap);
+}
+.nav-links a:hover{color:var(--ink-paper);background:rgba(255,255,255,.06)}
+.lang-switch{
+  position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;
+  border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--line);
+}
+.lang-switch button{
+  position:relative;z-index:2;border:0;background:none;padding:4px 10px;
+  font:600 11.5px/1 var(--mono);color:var(--ink-ash);cursor:pointer;border-radius:999px;
+  transition:color .2s;
+}
+.lang-switch button.active{color:#0e1213}
+.lang-thumb{
+  position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;
+  background:var(--lime);transition:transform .28s var(--ease-whip);z-index:1;
+}
+.lang-switch[data-lang="en"] .lang-thumb{transform:translateX(100%)}
+
+/* ───────── HERO: Dual Cinematic (Scroll Convergence + Live Console) ───────── */
+.hero-sec{padding:106px 0 64px;min-height:100svh;display:flex;align-items:center}
+.hero-grid{
+  display:grid;grid-template-columns:minmax(320px,.95fr) minmax(360px,1.08fr);
+  gap:clamp(28px,4vw,56px);align-items:center;
+}
+.hero-copy{display:grid;gap:22px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:4px}
+.hero-facts{
+  display:flex;flex-wrap:wrap;gap:10px 20px;padding-top:16px;
+  border-top:1px solid var(--line);font:500 12px var(--mono);color:var(--ink-ash);
+}
+.hero-facts span{display:inline-flex;align-items:center;gap:8px}
+.hero-facts span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--lime)}
+
+/* Live Station Stage (Chaos 10 windows <-> 1 Station) */
+.stage-shell{display:grid;gap:12px}
+.stage-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 12px;border-radius:14px;
+}
+.mode-toggle{
+  position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;
+  border-radius:999px;background:rgba(0,0,0,.45);border:1px solid var(--line);
+}
+.mode-toggle button{
+  position:relative;z-index:2;border:0;background:none;padding:6px 12px;
+  font:600 11.5px/1 var(--mono);color:var(--ink-ash);cursor:pointer;border-radius:999px;
+  transition:color .2s;
+}
+.mode-toggle button.active{color:#0e1213}
+.mode-pill{
+  position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;
+  background:var(--lime);transition:transform .34s var(--ease-whip),background .25s;z-index:1;
+}
+.mode-toggle[data-mode="chaos"] .mode-pill{transform:translateX(0);background:var(--red)}
+.mode-toggle[data-mode="station"] .mode-pill{transform:translateX(100%);background:var(--lime)}
+.token-readout{display:flex;align-items:center;gap:10px;font:600 12px var(--mono)}
+.token-badge{
+  padding:4px 9px;border-radius:999px;font-size:11.5px;
+  background:var(--lime-dim);color:var(--lime);border:1px solid rgba(195,245,60,.3);
+  transition:all .3s var(--ease-land);
+}
+.token-badge.chaos{background:var(--red-dim);color:var(--red);border-color:rgba(242,102,90,.35)}
+
+.stage-viewport{
+  position:relative;border-radius:20px;overflow:hidden;min-height:468px;
+  background:radial-gradient(circle at 70% 25%,rgba(195,245,60,.07),transparent 55%),#0b0f10;
+  border:1px solid var(--line-hi);
+  box-shadow:0 32px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.1);
+}
+
+/* Chaos floating windows layer */
+.chaos-layer{
+  position:absolute;inset:0;padding:18px;pointer-events:none;
+  transition:opacity .35s var(--ease-snap),transform .55s var(--ease-land);
+}
+.stage-viewport[data-mode="station"] .chaos-layer{opacity:0;transform:scale(.88);filter:blur(4px)}
+.c-win{
+  position:absolute;padding:9px 11px;border-radius:10px;
+  background:rgba(23,28,30,.92);border:1px solid rgba(242,102,90,.28);
+  box-shadow:0 12px 26px rgba(0,0,0,.45);
+  font:500 11px/1.35 var(--mono);color:var(--ink-ash);
+  transition:transform .65s var(--ease-land),opacity .35s;
+}
+.c-win b{display:block;color:var(--ink-paper);font-size:11px;margin-bottom:3px}
+.c-win .tag{color:var(--red);font-size:10px}
+
+/* Unified QuantumStation Console */
+.station-console{
+  position:relative;z-index:3;padding:18px;display:grid;gap:13px;
+  transition:opacity .45s var(--ease-land),transform .55s var(--ease-land);
+}
+.stage-viewport[data-mode="chaos"] .station-console{opacity:.14;transform:scale(.95);pointer-events:none;filter:blur(2px)}
+.console-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-bottom:12px;border-bottom:1px solid var(--line);
+  font:500 12px var(--mono);color:var(--ink-ash);
+}
+.console-head .left{display:flex;align-items:center;gap:8px;color:var(--ink-paper)}
+.console-head .status-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;
+  background:rgba(195,245,60,.1);color:var(--lime);font-size:11px;border:1px solid rgba(195,245,60,.25);
+}
+.console-box{
+  background:rgba(20,25,26,.85);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+}
+.console-label{
+  display:flex;justify-content:space-between;align-items:center;
+  font:600 10.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-muted);
+  margin-bottom:8px;
+}
+.ctx-list{display:grid;gap:5px;font:500 12px var(--mono)}
+.ctx-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0}
+.ctx-row .scope{font-size:11px;padding:2px 7px;border-radius:5px;background:rgba(195,245,60,.1);color:var(--lime)}
+.ctx-row .scope.sum{background:rgba(238,242,232,.06);color:var(--ink-ash)}
+.ctx-row .scope.excl{background:rgba(242,102,90,.1);color:var(--red);text-decoration:line-through}
+
+/* Policy Live Switcher (Liquid Glass control) */
+.pol-bar{
+  position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+  padding:4px;border-radius:11px;background:rgba(9,12,13,.8);border:1px solid var(--line);
+}
+.pol-bar button{
+  position:relative;z-index:2;border:0;background:transparent;padding:8px 4px;border-radius:8px;
+  font:600 11.5px var(--sans);color:var(--ink-ash);cursor:pointer;transition:color .18s;
+}
+.pol-bar button.active{color:#0e1213}
+.pol-thumb{
+  position:absolute;top:4px;bottom:4px;left:4px;width:calc(25% - 5px);border-radius:8px;
+  background:var(--lime);box-shadow:0 0 18px rgba(195,245,60,.35);
+  transition:transform .32s var(--ease-whip),background .25s;z-index:1;
+}
+.model-verdict{
+  display:grid;gap:8px;
+  background:linear-gradient(135deg,rgba(195,245,60,.08),rgba(20,25,26,.9));
+  border:1px solid rgba(195,245,60,.28);border-radius:12px;padding:13px 14px;
+  transition:border-color .25s,background .25s;
+}
+.model-verdict.amber-mode{
+  background:linear-gradient(135deg,rgba(244,180,58,.11),rgba(20,25,26,.92));
+  border-color:rgba(244,180,58,.35);
+}
+.verdict-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.verdict-model{font:700 14.5px var(--sans);color:var(--ink-paper)}
+.verdict-cost{font:600 11.5px var(--mono);color:var(--lime)}
+.verdict-why{font-size:12.5px;color:var(--ink-ash);line-height:1.45}
+.gate-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-top:8px;border-top:1px solid var(--line);font:500 11.5px var(--mono);color:var(--ink-ash);
+}
+.gate-ok{color:var(--lime)}
+
+/* ───────── 01: WHY IT EXISTS ───────── */
+.why-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,52px);align-items:stretch}
+.story-card{
+  background:var(--bg-panel);border:1px solid var(--line);border-radius:20px;
+  padding:clamp(24px,3vw,36px);display:grid;gap:18px;
+}
+.story-card p{color:var(--ink-ash);font-size:15.5px;line-height:1.68}
+.story-card strong{color:var(--ink-paper)}
+.delta-stack{display:grid;gap:14px}
+.delta-item{
+  background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;
+  display:grid;gap:8px;
+}
+.delta-item .k{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+.delta-item.good .k{color:var(--lime)}
+.delta-item.good{border-color:rgba(195,245,60,.25);background:linear-gradient(160deg,rgba(195,245,60,.06),var(--bg-panel))}
+
+/* ───────── 02: CURSOR OPTICAL LENS (Day/Night reveal) ───────── */
+.lens-frame{
+  position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line-hi);
+  min-height:420px;cursor:none;user-select:none;
+  box-shadow:0 28px 64px rgba(0,0,0,.52);
+}
+.lens-layer{padding:clamp(24px,3.5vw,42px);display:grid;grid-template-columns:repeat(3,1fr);gap:18px;min-height:420px;align-content:center}
+.lens-before{background:linear-gradient(145deg,#191415 0%,#121415 100%)}
+.lens-after{
+  position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 40%,rgba(195,245,60,.11),transparent 65%),#0e1514;
+  clip-path:circle(var(--lr,138px) at var(--lx,50%) var(--ly,50%));
+  transition:clip-path .06s linear;
+}
+.lens-frame.reveal-all .lens-after{clip-path:circle(150% at 50% 50%);transition:clip-path .55s var(--ease-land)}
+.lens-card{
+  background:rgba(14,18,19,.86);border:1px solid rgba(242,102,90,.28);border-radius:14px;padding:18px;
+  display:grid;gap:8px;
+}
+.lens-after .lens-card{border-color:rgba(195,245,60,.36);background:rgba(13,20,18,.9)}
+.lens-card .step{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--red)}
+.lens-after .lens-card .step{color:var(--lime)}
+.lens-card p{font-size:13.5px;color:var(--ink-ash);line-height:1.5}
+.lens-card code{font:500 11.5px var(--mono);color:var(--ink-paper);background:rgba(255,255,255,.05);padding:4px 8px;border-radius:6px;display:inline-block;margin-top:4px}
+.lens-ring{
+  position:absolute;left:var(--lx,50%);top:var(--ly,50%);width:276px;height:276px;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:6;
+  border:1.5px solid rgba(195,245,60,.75);
+  box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 0 38px rgba(195,245,60,.25);
+  transition:opacity .25s;
+}
+.lens-frame.reveal-all .lens-ring{opacity:0}
+.lens-toolbar{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-top:14px;font:500 12.5px var(--mono);color:var(--ink-ash);
+}
+
+/* ───────── 03: WHAT MAKES IT DIFFERENT (3 Interactive Modules) ───────── */
+.diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mod-card{
+  background:var(--bg-panel);border:1px solid var(--line);border-radius:20px;padding:24px;
+  display:flex;flex-direction:column;gap:16px;
+  transition:border-color .22s var(--ease-snap);
+}
+.mod-card:hover{border-color:var(--line-hi)}
+.mod-num{font:600 11px var(--mono);color:var(--lime);letter-spacing:.1em;text-transform:uppercase}
+.chip-group{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  border:1px solid var(--line);background:var(--bg-elevated);color:var(--ink-ash);
+  padding:6px 10px;border-radius:8px;font:600 11.5px var(--mono);cursor:pointer;
+  transition:all .18s var(--ease-snap);
+}
+.chip.active{background:var(--lime);color:#0e1213;border-color:var(--lime)}
+.cand-list{list-style:none;display:grid;gap:8px}
+.cand-row{display:grid;gap:4px;font:500 12px var(--mono)}
+.cand-top{display:flex;justify-content:space-between}
+.cand-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.cand-bar i{display:block;height:100%;border-radius:99px;background:var(--ink-muted);transition:width .38s var(--ease-land),background .25s}
+.cand-row.win .cand-bar i{background:var(--lime)}
+.cand-row.win .cand-top{color:var(--lime)}
+
+/* Autonomy slider */
+.aut-range{width:100%;accent-color:var(--lime);cursor:pointer;height:6px}
+.aut-steps{list-style:none;display:grid;gap:8px;margin-top:4px}
+.aut-steps li{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 12px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--line);
+  font:500 12px var(--mono);transition:all .25s var(--ease-land);
+}
+.aut-steps li.auto{border-color:rgba(195,245,60,.35);color:var(--ink-paper)}
+.aut-steps li.ask{border-color:rgba(244,180,58,.4);color:var(--amber)}
+.aut-tag{font-size:10.5px;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.06)}
+
+/* Connected notes mini-graph */
+.notes-svg{width:100%;height:155px;background:var(--bg-deep);border:1px solid var(--line);border-radius:12px}
+.note-node{cursor:pointer;transition:transform .2s var(--ease-whip)}
+.note-sugg{
+  background:rgba(195,245,60,.07);border:1px solid rgba(195,245,60,.25);
+  border-radius:12px;padding:12px;font-size:12.5px;color:var(--ink-ash);display:grid;gap:8px;
+}
+.note-sugg strong{color:var(--ink-paper)}
+
+/* ───────── 04: PRIVACY BOUNDARY ───────── */
+.priv-box{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch;
+}
+.priv-zone{
+  border-radius:20px;padding:26px;border:1px solid var(--line);background:var(--bg-panel);
+  display:grid;gap:14px;align-content:start;
+}
+.priv-zone.local{border-color:rgba(195,245,60,.32);background:linear-gradient(165deg,rgba(195,245,60,.07),var(--bg-panel))}
+.priv-list{list-style:none;display:grid;gap:10px;font-size:14px;color:var(--ink-ash)}
+.priv-list li{display:flex;gap:10px;align-items:flex-start}
+.priv-list li::before{content:"✓";color:var(--lime);font-weight:800}
+.priv-zone.out .priv-list li::before{content:"→";color:var(--amber)}
+.priv-box{grid-template-columns:1fr minmax(90px,140px) 1fr;gap:0}
+.priv-mode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.priv-mode-l{font:500 11.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted)}
+.chip:focus-visible,.priv-opt summary:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.priv-list code{font:500 .88em var(--mono);color:var(--ink-paper);background:var(--bg-elevated);border-radius:4px;padding:1px 5px}
+.priv-zone{transition:opacity .35s var(--ease-land),border-color .35s}
+.priv-wire{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 6px}
+.pw-key{font:600 10.5px var(--mono);color:var(--lime);border:1px solid rgba(195,245,60,.35);border-radius:6px;padding:2px 7px;transition:opacity .25s}
+.pw-line{position:relative;width:100%;height:2px;background:linear-gradient(90deg,var(--lime),rgba(244,180,58,.6))}
+.pw-line i{position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pwx 2.2s linear infinite}
+.pw-line i:nth-child(2){animation-delay:-.73s}.pw-line i:nth-child(3){animation-delay:-1.46s}
+@keyframes pwx{from{left:0;opacity:0}12%{opacity:1}88%{opacity:1}to{left:calc(100% - 8px);opacity:0}}
+@keyframes pwy{from{top:0;opacity:0}12%{opacity:1}88%{opacity:1}to{top:calc(100% - 8px);opacity:0}}
+.pw-cut{position:absolute;left:50%;top:50%;translate:-50% -50%;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:var(--bg-panel);border:1px solid var(--line-hi);color:var(--ink-ash);font-size:13px;opacity:0;scale:.6;transition:opacity .25s,scale .3s var(--ease-whip)}
+.pw-closed{display:none;font:600 12px var(--mono);color:var(--ink-ash)}
+.priv-box.closed .pw-line{background:repeating-linear-gradient(90deg,var(--line-hi) 0 6px,transparent 6px 12px)}
+.priv-box.closed .pw-line i,.priv-box.closed .pw-key{opacity:0;animation:none}
+.priv-box.closed .pw-cut{opacity:1;scale:1}
+.priv-box.closed .priv-zone.out{opacity:.45}
+.priv-box.closed .pw-closed{display:block}
+.priv-status{margin-top:14px;font-size:14px;color:var(--ink-ash);min-height:1.5em}
+.priv-status strong{color:var(--lime)}
+.priv-opt{margin-top:20px;border:1px solid var(--line);border-radius:16px;background:var(--bg-panel)}
+.priv-opt summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 22px;font-weight:700;color:var(--ink-paper)}
+.priv-opt summary::-webkit-details-marker{display:none}
+.priv-opt summary span::before{content:"+";display:inline-block;width:20px;font:600 16px var(--mono);color:var(--lime);transition:rotate .25s var(--ease-whip)}
+.priv-opt[open] summary span::before{rotate:45deg}
+.priv-opt summary small{font:500 11.5px var(--mono);color:var(--ink-muted)}
+.priv-opt dl{display:grid;grid-template-columns:220px 1fr;padding:0 22px 16px}
+.priv-opt dt,.priv-opt dd{padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.priv-opt dt{font-weight:600;color:var(--ink-paper);padding-right:16px}
+.priv-opt dd{color:var(--ink-ash);line-height:1.6}
+.priv-honest{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.priv-honest>div{border:1px dashed var(--line-hi);border-radius:16px;padding:22px;display:grid;gap:10px;align-content:start;font-size:14px;color:var(--ink-ash);line-height:1.6}
+.priv-honest .soon{border-style:solid;border-color:var(--line);background:var(--bg-panel)}
+.priv-honest strong{color:var(--ink-paper)}
+@media (max-width:980px){
+  .priv-box{grid-template-columns:1fr}
+  .priv-wire{height:80px;flex-direction:row}
+  .pw-line{width:2px;height:100%;background:linear-gradient(var(--lime),rgba(244,180,58,.6))}
+  .pw-line i{left:50%!important;margin:0 0 0 -4px;animation-name:pwy}
+  .priv-box.closed .pw-line{background:repeating-linear-gradient(180deg,var(--line-hi) 0 6px,transparent 6px 12px)}
+  .pw-key{position:absolute;left:calc(50% + 16px)}
+  .priv-honest,.priv-opt dl{grid-template-columns:1fr}
+  .priv-opt dd{border-top:0;padding-top:0}
+}
+@media (prefers-reduced-motion:reduce){ .pw-line i{display:none} }
+.approved-quote{
+  margin-top:20px;padding:20px 24px;border-radius:16px;
+  border-left:3px solid var(--lime);background:rgba(195,245,60,.06);
+  font-size:clamp(1.05rem,1.6vw,1.3rem);font-weight:700;color:var(--ink-paper);
+}
+
+/* ───────── 05: MEASURED BENCHMARKS ───────── */
+.bench-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.bench-card{
+  background:var(--bg-panel);border:1px solid var(--line);border-radius:20px;padding:26px;
+  display:grid;gap:10px;align-content:start;
+}
+.bench-val{
+  font:800 clamp(2.2rem,3.8vw,3.3rem)/1 var(--sans);letter-spacing:-.04em;
+  color:var(--lime);font-variant-numeric:tabular-nums;
+}
+.bench-title{font-weight:700;font-size:16px;color:var(--ink-paper)}
+.bench-meta{font:500 11.5px/1.55 var(--mono);color:var(--ink-ash);padding-top:10px;border-top:1px solid var(--line)}
+
+/* ───────── 06: ROADMAP M0 -> M7 ───────── */
+.road-track{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mile{
+  background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;padding:18px;
+  display:grid;gap:6px;position:relative;
+}
+.mile.done{border-color:rgba(195,245,60,.3)}
+.mile.now{
+  border-color:var(--amber);
+  background:linear-gradient(160deg,rgba(244,180,58,.11),var(--bg-panel));
+  box-shadow:0 0 32px rgba(244,180,58,.12);
+}
+.mile .code{font:700 11.5px var(--mono);color:var(--ink-muted);display:flex;justify-content:space-between;align-items:center}
+.mile.done .code{color:var(--lime)}
+.mile.now .code{color:var(--amber)}
+.mile p{font-size:13px;color:var(--ink-ash);line-height:1.45}
+
+/* ───────── 07: FOUNDER + SUPPORT ───────── */
+.founder-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}
+.founder-card,.support-card{
+  background:var(--bg-panel);border:1px solid var(--line);border-radius:20px;padding:28px;
+  display:grid;gap:16px;align-content:start;
+}
+.avatar-placeholder{
+  width:64px;height:64px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(195,245,60,.2),rgba(20,25,26,.9));
+  border:1px solid rgba(195,245,60,.35);display:grid;place-items:center;
+  font:700 18px var(--mono);color:var(--lime);
+}
+.support-pills{display:flex;flex-wrap:wrap;gap:8px}
+.support-pills span{
+  padding:6px 12px;border-radius:999px;font:500 12px var(--mono);
+  background:var(--bg-elevated);border:1px solid var(--line-hi);color:var(--ink-paper);
+}
+
+/* ───────── 08: BETA FORM (<30s) ───────── */
+.beta-shell{
+  background:linear-gradient(155deg,rgba(195,245,60,.05),var(--bg-panel) 45%);
+  border:1px solid var(--line-hi);border-radius:24px;padding:clamp(24px,4vw,44px);
+  display:grid;grid-template-columns:.82fr 1.18fr;gap:clamp(24px,4vw,48px);align-items:start;
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid;gap:6px}
+.field.full{grid-column:1 / -1}
+.field label{font:600 11.5px var(--mono);color:var(--ink-ash);letter-spacing:.04em}
+.field input,.field select,.field textarea{
+  background:rgba(9,12,13,.85);border:1px solid var(--line-hi);border-radius:11px;
+  padding:11px 13px;font-size:14px;color:var(--ink-paper);
+  transition:border-color .18s,box-shadow .18s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--lime);box-shadow:0 0 0 3px rgba(195,245,60,.14);
+}
+.check-row{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink-ash);grid-column:1 / -1}
+.check-row input{margin-top:3px;accent-color:var(--lime);width:16px;height:16px}
+.form-ok{
+  padding:20px;border-radius:14px;background:rgba(195,245,60,.1);
+  border:1px solid rgba(195,245,60,.4);color:var(--ink-paper);display:grid;gap:6px;
+}
+
+/* Footer + Changelog */
+footer{border-top:1px solid var(--line);padding:48px 0 64px;color:var(--ink-ash);font-size:13.5px}
+.foot-grid{display:flex;justify-content:space-between;align-items:flex-start;gap:28px;flex-wrap:wrap}
+.changelog{display:grid;gap:6px;font:500 12px var(--mono)}
+
+/* Reveal choreography (clean cut + physical land, no generic slow fade-up) */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .42s var(--ease-land),transform .52s var(--ease-land)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:980px){
+  .hero-grid,.why-grid,.diff-grid,.priv-box,.bench-grid,.founder-grid,.beta-shell{grid-template-columns:1fr}
+  .road-track{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+  .lens-layer{grid-template-columns:1fr;min-height:auto}
+  .lens-frame{cursor:default}
+  .lens-ring{display:none}
+}
+@media (max-width:600px){
+  .form-grid,.road-track{grid-template-columns:1fr}
+  .pol-bar{grid-template-columns:repeat(2,1fr)}
+  .pol-thumb{display:none}
+  .pol-bar button.active{background:var(--lime);color:#0e1213}
+  .nav-pill{padding:0 8px 0 14px;gap:10px}
+}
+
+/* ───────── Ajustes finales ───────── */
+.cand-row .cand-top span:last-child{font-size:11px}
+.cand-row.res .cand-top{color:var(--ink-ash)}
+.cand-row.out{opacity:.5}
+.cand-row.out .cand-top span:first-child{text-decoration:line-through}
+.cand-row{padding:9px 12px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--line)}
+.cand-row.win{border-color:rgba(195,245,60,.35)}
+.stage-cap{margin-top:10px;font-size:12px;color:var(--ink-muted)}
+.beta-shell>*,.founder-grid>*,.hero-grid>*,.why-grid>*{min-width:0}
+.eyebrow>span:last-child{min-width:0}
+.eyebrow .dot{flex:none}
+.form-grid>*{min-width:0}
+.field input,.field select{min-width:0;width:100%}
+@media (max-width:600px){ .form-grid{grid-template-columns:minmax(0,1fr)} }
+.beta-shell .mono span{overflow-wrap:anywhere}
+.hero-facts a{color:inherit;text-decoration:underline;text-decoration-color:rgba(195,245,60,.5);text-underline-offset:3px}
+.bench-note{margin-top:18px;font-size:13.5px;color:var(--ink-muted)}
+.vision{margin-top:14px;border:1px dashed var(--line-hi);border-radius:16px;padding:20px 22px;display:grid;gap:8px}
+.vision p{font-size:14px;color:var(--ink-ash);line-height:1.6}
+.form-err{border:1px solid rgba(242,102,90,.4);background:var(--red-dim);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--ink-paper)}
+.check-row a,.foot-links a{color:var(--lime);text-decoration:underline;text-underline-offset:3px}
+.aviso{margin:auto;max-width:min(640px,calc(100vw - 32px));border:1px solid var(--line-hi);border-radius:20px;background:var(--bg-panel);color:var(--ink-paper);padding:0}
+.aviso::backdrop{background:rgba(5,7,8,.72);backdrop-filter:blur(3px)}
+.aviso-in{padding:26px;display:grid;gap:14px}
+.aviso h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.aviso dl{display:grid;gap:4px}
+.aviso dt{font-weight:700;font-size:14px;margin-top:8px}
+.aviso dd{font-size:14px;color:var(--ink-ash);line-height:1.6}
+.aviso .btn{justify-self:start}
+@media (max-width:420px){ .brand span{display:none} }
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG Optical Liquid Glass Filter (Glisse-inspired refraction without WebGL) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="qs-liquid-glass" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.014 0.018" numOctaves="2" seed="7" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="1.6" result="softNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="atmo" aria-hidden="true"></div>
+
+<!-- Floating Liquid Glass Navbar -->
+<div class="nav-wrap">
+  <header class="nav-pill liquid-glass">
+    <a class="brand" href="#top" aria-label="QuantumStation">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M48.18 41.76A20 20 0 1 1 48.18 18.24" stroke="#C3F53C" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M33 34L53 54" stroke="#C3F53C" stroke-width="6.5" stroke-linecap="round"/>
+        <circle cx="50" cy="30" r="4.2" fill="#C3F53C"/>
+      </svg>
+      <span>QuantumStation</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Principal">
+      <a href="#como-funciona" data-i18n="nav_how">Cómo funciona</a>
+      <a href="#ai-lab" data-i18n="nav_diff">AI Lab</a>
+      <a href="#privacidad" data-i18n="nav_priv">Privacidad</a>
+      <a href="#cifras" data-i18n="nav_metrics">Cifras</a>
+      <a href="#roadmap" data-i18n="nav_road">Roadmap</a>
+      <a href="#apoya" data-en="Support">Apoya</a>
+    </nav>
+
+    <div class="lang-switch" id="langSwitch" data-lang="es" role="group" aria-label="Idioma / Language">
+      <div class="lang-thumb" aria-hidden="true"></div>
+      <button type="button" data-set-lang="es" class="active">ES</button>
+      <button type="button" data-set-lang="en">EN</button>
+    </div>
+
+    <a class="btn btn-amber btn-sm magnetic" href="#beta" data-i18n="nav_cta">Pedir acceso</a>
+  </header>
+</div>
+
+<main id="top">
+  <!-- HERO: Cinematic Dual Stage -->
+  <section class="hero-sec">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="dot"></span><span data-i18n="hero_eyebrow">Windows 11 · Beta privada · Local + APIs</span></div>
+        <h1 data-i18n-html="hero_h1">De diez ventanas a <span class="serif-it">una estación.</span></h1>
+        <p class="lead" data-i18n="hero_sub">QuantumStation reúne tus modelos locales y servicios de IA para programar y verificar cambios. Con AI Lab también puedes comprimir modelos abiertos, medir su precisión y exportarlos para usarlos en tu PC.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-amber magnetic" href="#beta" data-i18n="hero_cta">Pedir acceso beta →</a>
+          <a class="btn btn-ghost" href="#como-funciona" data-i18n="hero_cta2">Ver cómo funciona</a>
+        </div>
+        <div class="hero-facts">
+          <a href="#cifras" data-i18n="fact_1">−77,1 % de contexto · medido</a>
+          <a href="#ai-lab" data-i18n="fact_2">Explorar AI Lab ↓</a>
+          <span data-i18n="fact_3">Tus claves, tu máquina</span>
+        </div>
+      </div>
+
+      <!-- Interactive Live Station Stage -->
+      <div class="stage-shell">
+        <div class="stage-topbar liquid-glass">
+          <div class="mode-toggle" id="heroModeToggle" data-mode="station" role="group" aria-label="Estado de trabajo">
+            <div class="mode-pill" aria-hidden="true"></div>
+            <button type="button" data-mode-btn="chaos" data-i18n="mode_chaos">Antes · 10 ventanas</button>
+            <button type="button" data-mode-btn="station" class="active" data-i18n="mode_station">QuantumStation</button>
+          </div>
+          <div class="token-readout">
+            <span class="token-badge" id="heroTokenBadge">1,840 tokens · −77 %</span>
+          </div>
+        </div>
+
+        <div class="stage-viewport" id="heroStage" data-mode="station">
+          <!-- 10 Chaotic Windows Layer -->
+          <div class="chaos-layer" aria-hidden="true">
+            <div class="c-win" style="top:14px;left:16px;transform:rotate(-3deg)"><b>ChatGPT #1</b><span class="tag" data-en="Repeated context · 4.1k tok">Contexto repetido · 4.1k tok</span></div>
+            <div class="c-win" style="top:22px;right:18px;transform:rotate(2.4deg)"><b>Claude Tab #3</b><span class="tag" data-en="Pasting the whole repo…">Pegando el repo entero…</span></div>
+            <div class="c-win" style="top:105px;left:42px;transform:rotate(1.8deg)"><b>Gemini</b><span class="tag" data-en="Forgot the earlier architecture">Olvidó la arquitectura anterior</span></div>
+            <div class="c-win" style="top:118px;right:26px;transform:rotate(-2.2deg)"><b>Terminal x4</b><span class="tag" data-en="Tests not run before applying">Tests sin correr antes de aplicar</span></div>
+            <div class="c-win" style="top:198px;left:18px;transform:rotate(-1.5deg)"><b>notas-sueltas.txt</b><span class="tag" data-en="Disconnected from the project">Desconectadas del proyecto</span></div>
+            <div class="c-win" style="top:208px;right:34px;transform:rotate(3deg)"><b data-en=".env exposed">.env expuesto</b><span class="tag" data-en="⚠ Risky to copy/paste">⚠ Riesgo al copiar y pegar</span></div>
+            <div class="c-win" style="top:292px;left:36px;transform:rotate(2deg)"><b data-en="API bill">Factura API</b><span class="tag" data-en="Paying for context twice">Pagando el contexto 2 veces</span></div>
+            <div class="c-win" style="top:300px;right:20px;transform:rotate(-2.6deg)"><b>Cursor / CLI</b><span class="tag" data-en="No hardware-aware choice">Sin criterio según el hardware</span></div>
+            <div class="c-win" style="bottom:20px;left:22px;transform:rotate(-1deg)"><b data-en="Blind diff">Diff a ciegas</b><span class="tag" data-en="What exactly changed?">¿Qué cambió exactamente?</span></div>
+            <div class="c-win" style="bottom:18px;right:28px;transform:rotate(1.6deg)"><b data-en="Window #10">Ventana #10</b><span class="tag" data-en="8,030 tokens sent">8,030 tokens enviados</span></div>
+          </div>
+
+          <!-- Unified Live Interactive Console -->
+          <div class="station-console">
+            <div class="console-head">
+              <div class="left">
+                <svg width="16" height="16" viewBox="0 0 64 64" fill="none"><path d="M48.18 41.76A20 20 0 1 1 48.18 18.24" stroke="#C3F53C" stroke-width="7"/><path d="M33 34L53 54" stroke="#C3F53C" stroke-width="7"/></svg>
+                <span>QuantumStation Studio · api-gateway</span>
+              </div>
+              <span class="status-pill" id="heroLocalPill">● CORE LOCAL</span>
+            </div>
+
+            <div class="console-box">
+              <div class="console-label"><span data-i18n="con_task">TAREA ACTIVA</span><span data-en="local SQLite">SQLite local</span></div>
+              <div style="font-weight:600;font-size:14.5px" data-i18n="con_task_val">Refactorizar lógica de reintentos en src/http/client.py</div>
+            </div>
+
+            <div class="console-box">
+              <div class="console-label"><span data-i18n="con_ctx">CONTEXTO PREPARADO</span><span id="heroCtxSum" data-en="3 files · secrets redacted">3 archivos · secretos tachados</span></div>
+              <div class="ctx-list">
+                <div class="ctx-row"><span>src/http/client.py</span><span class="scope" data-en="full">completo</span></div>
+                <div class="ctx-row"><span>src/http/retry.py</span><span class="scope sum" data-en="summary">resumen</span></div>
+                <div class="ctx-row"><span>tests/test_client.py</span><span class="scope">gate</span></div>
+                <div class="ctx-row"><span>.env.production</span><span class="scope excl" data-en="excluded">excluido</span></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="console-label"><span data-i18n="con_pol">POLÍTICA EN VIVO (PRUÉBALA)</span><span data-i18n="con_pol_hint">Click para enrutar</span></div>
+              <div class="pol-bar" id="heroPolBar" role="radiogroup" aria-label="Política de enrutamiento" data-en-label="Routing policy">
+                <div class="pol-thumb" id="heroPolThumb" aria-hidden="true"></div>
+                <button type="button" role="radio" aria-checked="false" data-pol="saving" data-en="Saving">Ahorro</button>
+                <button type="button" role="radio" aria-checked="true" data-pol="balanced" class="active" data-en="Balanced">Equilibrado</button>
+                <button type="button" role="radio" aria-checked="false" data-pol="quality" data-en="Quality">Calidad</button>
+                <button type="button" role="radio" aria-checked="false" data-pol="local" data-en="Local only">Solo local</button>
+              </div>
+            </div>
+
+            <div class="model-verdict" id="heroVerdict">
+              <div class="verdict-top">
+                <span class="verdict-model" id="hvModel">Local · Qwen3 8B → Claude Code si falla</span>
+                <span class="verdict-cost" id="hvCost">local primero · 1.8k tok</span>
+              </div>
+              <p class="verdict-why" id="hvWhy">Cambio acotado con tests existentes. Ejecuta primero en tu GPU local; solo escala a pago si el gate de tests falla.</p>
+              <div class="gate-strip">
+                <span>Gate: pytest tests/test_client.py</span>
+                <span class="gate-ok" id="hvGate">✓ Aprobado antes de aplicar</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="stage-cap" data-en="Interface illustration. Names and values are examples.">Ilustración de la interfaz. Nombres y valores de ejemplo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01: WHY IT EXISTS -->
+  <section id="por-que">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow"><span class="dot red"></span><span>01 / <span data-i18n="s1_eyebrow">Por qué existe</span></span></div>
+        <h2 data-i18n="s1_h2">Trabajar con IA hoy sigue fragmentado en diez pestañas.</h2>
+      </div>
+      <div class="why-grid">
+        <article class="story-card reveal">
+          <div class="eyebrow"><span class="dot"></span><span data-en="May 2026 · How it started">Mayo 2026 · Cómo empezó</span></div>
+          <p data-i18n-html="s1_p1">QuantumStation nació en <strong>mayo de 2026</strong> de una frustración cotidiana: saltar todo el día entre Antigravity, ChatGPT y Gemini, volver a explicar el mismo proyecto en cada ventana y <strong>pagar los mismos tokens dos veces</strong>.</p>
+          <p data-i18n-html="s1_p2">El problema nunca fue falta de modelos. El problema es no tener una <strong>estación de trabajo</strong> que conozca tu hardware, prepare solo el contexto necesario, conecte tus notas con tu código y verifique antes de tocar un archivo.</p>
+        </article>
+        <div class="delta-stack reveal">
+          <div class="delta-item">
+            <span class="k" data-en="Fragmented workflow">Flujo fragmentado</span>
+            <p style="font-size:14px;color:var(--ink-ash)" data-en="You paste whole files into a chat, forget to leave secrets out, pay for expensive models on simple tasks and apply changes blind.">Copias archivos enteros a un chat, olvidas excluir los secretos, pagas modelos caros para tareas simples y aplicas cambios a ciegas.</p>
+          </div>
+          <div class="delta-item good">
+            <span class="k" data-en="The QuantumStation way">Con QuantumStation</span>
+            <p style="font-size:14px;color:var(--ink-paper)" data-en="One place on Windows 11: minimal context, transparent local + paid routing, connected notes and test gates before applying.">Un solo lugar en Windows 11: contexto mínimo, enrutamiento local + de pago transparente, notas conectadas y gates de tests antes de aplicar.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02: HOW IT WORKS — OPTICAL CURSOR LENS -->
+  <section id="como-funciona">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow"><span class="dot"></span><span>02 / <span data-i18n="s2_eyebrow">Cómo funciona · Efecto lente</span></span></div>
+        <h2 data-i18n-html="s2_h2">Pasa el cursor y mira qué cambia <span class="serif-it">bajo el capó.</span></h2>
+        <p class="lead" data-i18n="s2_sub">Fuera de la lente: el flujo clásico lleno de ruido. Dentro de la lente óptica: exactamente lo que QuantumStation filtra, enruta y verifica en tu equipo.</p>
+      </div>
+
+      <div class="lens-frame reveal" id="lensFrame">
+        <!-- BEFORE LAYER -->
+        <div class="lens-layer lens-before">
+          <div class="lens-card">
+            <span class="step" data-en="01 · Bloated context">01 · Contexto inflado</span>
+            <h3 data-en="The whole repo into the prompt">Todo el repositorio al prompt</h3>
+            <p data-en="Irrelevant files, old logs and repeated context are sent on every turn.">Se envían archivos irrelevantes, logs viejos y contexto repetido en cada turno.</p>
+            <code data-en="8,030 tokens · unfiltered">8,030 tokens · sin filtro</code>
+          </div>
+          <div class="lens-card">
+            <span class="step" data-en="02 · Picking blind">02 · Modelo a ciegas</span>
+            <h3 data-en="Always the priciest model">Siempre el modelo más caro</h3>
+            <p data-en="You spend your premium quota renaming variables, or on tasks your local GPU handles on its own.">Usas tu cuota premium para renombrar variables o en tareas que tu GPU local resuelve sola.</p>
+            <code data-en="all cloud · paying twice">todo en la nube · pagas doble</code>
+          </div>
+          <div class="lens-card">
+            <span class="step" data-en="03 · No safety net">03 · Aplicar sin red</span>
+            <h3 data-en="Changes go straight into the code">Cambios directos al código</h3>
+            <p data-en="You find out something broke ten minutes later, when you run the project by hand.">Te enteras de que algo se rompió diez minutos después, al correr el proyecto a mano.</p>
+            <code data-en="0 gates · manual review">0 gates · revisión manual</code>
+          </div>
+        </div>
+
+        <!-- AFTER LAYER (REVEALED BY OPTICAL LENS) -->
+        <div class="lens-layer lens-after" id="lensAfter">
+          <div class="lens-card">
+            <span class="step" data-en="01 · Surgical context">01 · Contexto quirúrgico</span>
+            <h3 data-en="Only the files it needs">Solo los archivos necesarios</h3>
+            <p data-en="A local SQLite index retrieves what’s relevant and excludes or redacts secrets by pattern.">Un índice local en SQLite recupera lo relevante y excluye o tacha secretos por patrón.</p>
+            <code data-en="1,840 tokens · −77% (example)">1,840 tokens · −77 % (ejemplo)</code>
+          </div>
+          <div class="lens-card">
+            <span class="step" data-en="02 · Routing with judgment">02 · Enrutamiento con criterio</span>
+            <h3 data-en="Local first, paid when it adds value">Local primero, de pago si aporta</h3>
+            <p data-en="It weighs your GPU/VRAM and your visible policy before choosing a local model or a paid one.">Tiene en cuenta tu GPU/VRAM y tu política visible antes de elegir entre un modelo local o uno de pago.</p>
+            <code>Qwen3 8B → Claude / Codex</code>
+          </div>
+          <div class="lens-card">
+            <span class="step" data-en="03 · Gate before applying">03 · Gate antes de aplicar</span>
+            <h3 data-en="Automatic verification">Verificación automática</h3>
+            <p data-en="Tests run before your branch is touched. You keep the final say on every diff.">Los tests corren antes de tocar tu rama. Tú tienes la última palabra en cada diff.</p>
+            <code data-en="pytest pass · you approve the diff">pytest pass · tú apruebas el diff</code>
+          </div>
+        </div>
+        <div class="lens-ring" id="lensRing" aria-hidden="true"></div>
+      </div>
+
+      <div class="lens-toolbar">
+        <span data-i18n="lens_hint">Mueve el cursor sobre el panel (o usa el botón en móvil) para revelar la vista QuantumStation.</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="lensToggleBtn" aria-pressed="false" data-i18n="lens_btn">Revelar todo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03: WHAT MAKES IT DIFFERENT (3 Interactive Modules) -->
+  <section id="distinto">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow"><span class="dot"></span><span>03 / <span data-i18n="s3_eyebrow">Lo que lo hace distinto</span></span></div>
+        <h2 data-i18n="s3_h2">Tres decisiones de ingeniería que puedes probar aquí mismo.</h2>
+      </div>
+
+      <div class="diff-grid">
+        <!-- Module 1: Policy & Hardware Routing -->
+        <article class="mod-card reveal">
+          <span class="mod-num" data-en="01 · Local + paid, with judgment">01 · Local + de pago, con criterio</span>
+          <h3 data-en="Visible routing by task and hardware">Enrutamiento visible por tarea y hardware</h3>
+          <div class="chip-group" id="modTaskChips">
+            <button type="button" class="chip active" aria-pressed="true" data-mtask="refactor">Refactor</button>
+            <button type="button" class="chip" aria-pressed="false" data-mtask="arch" data-en="Architecture">Arquitectura</button>
+            <button type="button" class="chip" aria-pressed="false" data-mtask="offline" data-en="Local only">Solo local</button>
+          </div>
+          <ul class="cand-list" id="modCands"></ul>
+          <p id="modVerdict" style="font-size:12.5px;color:var(--ink-ash);margin-top:auto"></p>
+        </article>
+
+        <!-- Module 2: Configurable Autonomy + Gates -->
+        <article class="mod-card reveal">
+          <span class="mod-num" data-en="02 · Autonomy + test gates">02 · Autonomía + gates de tests</span>
+          <h3 data-en="It learns how you work; you set the limit">Aprende cómo trabajas; tú pones el límite</h3>
+          <div style="display:grid;gap:6px">
+            <div style="display:flex;justify-content:space-between;font:600 11.5px var(--mono)">
+              <span data-en="Autonomy level">Nivel de autonomía</span>
+              <span id="autLabel" style="color:var(--lime)">1 · Copiloto con gate</span>
+            </div>
+            <input type="range" min="0" max="2" step="1" value="1" class="aut-range" id="autRange" aria-label="Nivel de autonomía" data-en-label="Autonomy level">
+          </div>
+          <ol class="aut-steps" id="autSteps"></ol>
+        </article>
+
+        <!-- Module 3: Connected Notes (Notion-like) -->
+        <article class="mod-card reveal">
+          <span class="mod-num" data-en="03 · Connected Notes">03 · Modo Notas conectado</span>
+          <h3 data-en="Your projects know each other">Tus proyectos se conocen entre sí</h3>
+          <svg class="notes-svg" viewBox="0 0 320 155" role="img" aria-label="Grafo de notas conectadas" data-en-label="Graph of connected notes">
+            <line x1="64" y1="84" x2="160" y2="42" stroke="#C3F53C" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 4"/>
+            <line x1="160" y1="42" x2="258" y2="96" stroke="#C3F53C" stroke-opacity=".45" stroke-width="2"/>
+            <line x1="64" y1="84" x2="258" y2="96" stroke="rgba(238,242,232,.18)" stroke-width="1.5"/>
+            <g class="note-node" data-note="gateway">
+              <circle cx="64" cy="84" r="18" fill="#1b2123" stroke="#C3F53C" stroke-width="2"/>
+              <text x="64" y="88" text-anchor="middle" fill="#eef2e8" font-size="9" font-family="JetBrains Mono">API</text>
+            </g>
+            <g class="note-node" data-note="auth">
+              <circle cx="160" cy="42" r="20" fill="#1b2123" stroke="#F4B43A" stroke-width="2"/>
+              <text x="160" y="46" text-anchor="middle" fill="#eef2e8" font-size="9" font-family="JetBrains Mono">AUTH</text>
+            </g>
+            <g class="note-node" data-note="engine">
+              <circle cx="258" cy="96" r="18" fill="#1b2123" stroke="#98a194" stroke-width="2"/>
+              <text x="258" y="100" text-anchor="middle" fill="#eef2e8" font-size="9" font-family="JetBrains Mono">TOK</text>
+            </g>
+          </svg>
+          <div class="note-sugg" id="noteSugg">
+            <strong id="noteTitle">Nota vinculada: auth-core → api-gateway</strong>
+            <span id="noteBody">Ya resolviste backoff exponencial en auth-core hace 12 días. ¿Reutilizar el patrón aquí?</span>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="chip active" id="noteUseBtn">Inyectar nota</button>
+              <button type="button" class="chip" id="noteCycleBtn">Ver otra conexión</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04: PRIVACY — WHAT LEAVES YOUR MACHINE -->
+  <section id="ai-lab">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow"><span class="dot"></span><span data-en="AI Lab · Research · Dec 15, 2026">AI Lab · Investigación · 15 dic 2026</span></div>
+        <h2 data-en="How small can your model get?">¿Cuánto puedes reducir tu modelo?</h2>
+        <p class="lead" data-en="AI Lab tests which layers matter most, tries different ways to reduce model size and compares each version with the original. It saves the results to guide future experiments.">AI Lab identifica qué capas influyen más en las respuestas, prueba distintas formas de reducir el modelo y compara cada versión con la original. Guarda los resultados para orientar el siguiente experimento.</p>
+      </div>
+      <details class="priv-opt reveal" style="margin:0 0 32px">
+        <summary><span data-en="Inside a local experiment">Cómo funciona un experimento local</span><small data-en="View steps">Ver pasos</small></summary>
+        <ol style="padding:0 2rem 1.5rem;line-height:1.7">
+          <li data-en="Register a model, check available memory and test the original version on your tasks.">Registra un modelo, revisa la memoria disponible y mide cómo responde la versión original en tus tareas.</li>
+          <li data-en="Compare 4-bit and 8-bit variants. The lab can test the effect of removing blocks and process weights in chunks to limit memory use.">Compara variantes de 4 y 8 bits. El laboratorio puede medir el efecto de quitar bloques y procesar los pesos por partes para limitar el uso de memoria.</li>
+          <li data-en="If performance drops, try corrective training with LoRA or distillation. Run the tests again to check what recovered.">Si pierde precisión, prueba el entrenamiento correctivo con LoRA o destilación. Repite las pruebas para comprobar qué capacidades recuperó.</li>
+          <li data-en="Compare size, speed and errors. Export a compatible version to GGUF and keep the results in your local experiment history.">Compara tamaño, velocidad y errores. Exporta una versión compatible a GGUF y conserva los resultados en tu historial local.</li>
+        </ol>
+      </details>
+      <div class="bench-grid">
+        <article class="bench-card reveal">
+          <span class="bench-val" data-en="−61.2 %">−61,2 %</span>
+          <div class="bench-title" data-en="File size">Tamaño del archivo</div>
+          <p style="font-size:14px;color:var(--ink-ash)" data-en="Exporting Qwen3-1.7B to GGUF with mixed 4-bit and 8-bit precision reduced the file from 3,281.7 to 1,273.5 MiB.">Al exportar Qwen3-1.7B a GGUF con precisión mixta de 4 y 8 bits, el archivo pasó de 3.281,7 a 1.273,5 MiB.</p>
+        </article>
+        <article class="bench-card reveal">
+          <span class="bench-val" data-en="138 / 150">138 / 150</span>
+          <div class="bench-title" data-en="Correct answers in Ollama">Aciertos en Ollama</div>
+          <p style="font-size:14px;color:var(--ink-ash)" data-en="The mixed version and the BF16 original both scored 92%. Uniform 4-bit quantization produced a smaller file and scored 88%.">La versión mixta y la original BF16 acertaron el 92 % de los casos. La versión de 4 bits uniformes ocupó menos espacio y acertó el 88 %.</p>
+        </article>
+        <article class="bench-card reveal">
+          <span class="bench-val" data-en="1 vs. 3.4">1 vs. 3,4</span>
+          <div class="bench-title" data-en="Trials to first valid variant">Intentos hasta la primera variante válida</div>
+          <p style="font-size:14px;color:var(--ink-ash)" data-en="When optimizing Qwen3-1.7B, the same algorithm needed fewer trials with prior Qwen3-0.6B results than when starting from scratch. Average over 10 runs per method.">Al optimizar Qwen3-1.7B, el mismo algoritmo necesitó menos intentos con los resultados de Qwen3-0.6B que al empezar de cero. Promedio de 10 ejecuciones por método.</p>
+        </article>
+      </div>
+      <p style="margin-top:20px;color:var(--ink-ash);font-size:14px" data-en="Internal study, cycle 5. Accuracy covers arithmetic, reading, comparison, word problems and JSON. Scores may differ on other tasks or models.">Estudio interno del ciclo 5. Medimos precisión en aritmética, lectura, comparación, problemas y JSON. Los resultados pueden variar con otras tareas o modelos.</p>
+      <p style="margin-top:10px;color:var(--ink-ash);font-size:14px" data-en="We used a laptop with an RTX 5050 and 8 GB of VRAM. Our compute budget limited the study to two sizes of the same model family. We still need to test other architectures and hardware.">Usamos una laptop con una RTX 5050 de 8 GB de VRAM. Con el cómputo disponible, acotamos esta comparación a dos tamaños de una misma familia. Falta repetirla con otras arquitecturas y equipos.</p>
+    </div>
+  </section>
+  <section id="comunidad">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow"><span class="dot amber"></span><span data-en="Community · Planned">Comunidad · En diseño</span></div>
+        <h2 data-en="Your last experiment could be someone else’s starting point.">Tu último experimento podría ser el punto de partida de alguien más.</h2>
+        <p class="lead" data-en="We used results from the smaller Qwen3 model to decide which configurations to try first on the larger one. Today that history stays on one computer. We want people to be able to share selected findings across labs.">Los resultados del Qwen3 pequeño nos ayudaron a decidir qué configuraciones probar primero en el grande. Hoy ese historial se aprovecha en una misma computadora. Queremos que cada persona pueda elegir qué hallazgos compartir con otros laboratorios.</p>
+      </div>
+      <div class="bench-grid">
+        <article class="bench-card reveal"><h3 data-en="01 · Choose what to share">01 · Tú eliges qué aportar</h3><p data-en="You could share the model version, hardware, settings and scores while keeping weights, chats and private datasets on your device.">Podrías compartir la versión del modelo, el equipo, los ajustes y las métricas. Los pesos, las conversaciones y los datos privados se quedarían contigo.</p></article>
+        <article class="bench-card reveal"><h3 data-en="02 · Others repeat the test">02 · Otros repiten la prueba</h3><p data-en="Another lab could check whether the same settings work on a different GPU and report where accuracy drops.">Otro laboratorio podría comprobar si los mismos ajustes funcionan en una GPU distinta y señalar en qué tareas baja la precisión.</p></article>
+        <article class="bench-card reveal"><h3 data-en="03 · Start with evidence">03 · El siguiente empieza con evidencia</h3><p data-en="With more verified results, AI Lab could prioritize promising settings for similar machines and skip known dead ends.">Con más resultados verificados, AI Lab podría priorizar los ajustes que funcionaron en equipos parecidos y evitar pruebas que ya fallaron.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacidad">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow"><span class="dot"></span><span>04 / <span data-i18n="s4_eyebrow">Qué sale de tu equipo</span></span></div>
+        <h2 data-i18n="s4_h2">Privacidad verificable, sin letra pequeña.</h2>
+      </div>
+
+      <div class="priv-mode reveal">
+        <span class="priv-mode-l" data-i18n="priv_mode">Prueba un modo</span>
+        <div class="chip-group" role="radiogroup" aria-label="Modo de trabajo" data-en-label="Working mode" id="privModes">
+          <button type="button" class="chip active" role="radio" aria-checked="true" data-pmode="provider" data-i18n="priv_m1">Con tu proveedor</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-pmode="local" data-i18n="priv_m2">Solo local</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-pmode="offline" data-i18n="priv_m3">Sin conexión</button>
+        </div>
+      </div>
+
+      <div class="priv-box reveal" id="privBox">
+        <div class="priv-zone local">
+          <div class="eyebrow"><span class="dot"></span><span data-i18n="priv_l_eb">Se queda en tu Windows 11 (hoy)</span></div>
+          <h3 data-i18n="priv_l_h">Todo corre en tu equipo y funciona sin conexión</h3>
+          <ul class="priv-list">
+            <li><span data-en="QuantumStation and Quantum Core run on your PC, with a local SQLite database.">QuantumStation y Quantum Core corren en tu PC, con una base de datos SQLite local.</span></li>
+            <li><span data-en="Your full repository and your index never go through our servers.">Tu repositorio completo y tu índice nunca pasan por nuestros servidores.</span></li>
+            <li><span data-en="Local models (llama.cpp, LM Studio, Ollama): with them, nothing leaves.">Modelos locales (llama.cpp, LM Studio, Ollama): con ellos no sale nada.</span></li>
+            <li><span data-en="Telemetry stays on your machine. We don’t send usage data anywhere.">La telemetría se queda en tu equipo. No enviamos datos de uso a ningún sitio.</span></li>
+          </ul>
+        </div>
+
+        <div class="priv-wire" aria-hidden="true">
+          <span class="pw-key" data-en="your key">tu clave</span>
+          <div class="pw-line"><i></i><i></i><i></i></div>
+          <span class="pw-cut">✕</span>
+        </div>
+
+        <div class="priv-zone out">
+          <div class="eyebrow"><span class="dot amber"></span><span data-i18n="priv_o_eb">Solo hacia el proveedor que tú configures</span></div>
+          <h3 data-i18n="priv_o_h">Directo desde tu PC, con tu clave</h3>
+          <ul class="priv-list">
+            <li><span data-en="Your request and the prepared context leave: selected code snippets (never the whole repo), summaries, project memory and compressed tool results.">Sale la petición y el contexto preparado: fragmentos de código seleccionados (nunca el repositorio entero), resúmenes, memoria del proyecto y resultados de herramientas comprimidos.</span></li>
+            <li><span data-en="Files that look like secrets stay out (<code>.env</code>, keys, <code>secrets/</code>, <code>credentials/</code>), and secrets inside the code are redacted before sending.">Se quedan fuera los archivos que parecen secretos (<code>.env</code>, claves, <code>secrets/</code>, <code>credentials/</code>), y los secretos dentro del código se tachan antes de enviar.</span></li>
+            <li><span data-en="Anthropic, OpenAI, Gemini, Groq or OpenRouter, with no servers of ours in between.">Anthropic, OpenAI, Gemini, Groq u OpenRouter, sin servidores nuestros en medio.</span></li>
+          </ul>
+          <p class="pw-closed" data-i18n="priv_closed">Ruta cerrada: con este modo no sale nada hacia ningún proveedor.</p>
+        </div>
+      </div>
+      <p class="priv-status" id="privStatus" aria-live="polite"></p>
+
+      <blockquote class="approved-quote reveal" data-i18n="priv_quote">
+        “Nada sale de tu equipo salvo hacia el proveedor que tú configures, con tu clave.”
+      </blockquote>
+
+      <details class="priv-opt reveal">
+        <summary><span data-i18n="priv_opt_h">Envíos opcionales, uno por uno</span><small data-i18n="priv_opt_s">Todos apagados hasta que tú los activas</small></summary>
+        <dl>
+          <dt data-en="Task analysis with Jev">Análisis de la tarea con Jev</dt>
+          <dd data-en="Needs a key, spending permission and the mode turned on. It sends the task text (not just metadata), the agent’s role, whether there’s an image and, only if the task mentions a file, up to 2 excerpts of 1,200 characters. Never sent with Local only, in projects marked sensitive, or if the text looks like it contains a secret.">Necesita clave, permiso de gasto y el modo activado. Envía el texto de la tarea (no solo metadatos), el rol del agente, si hay una imagen y, solo si la tarea menciona un archivo, hasta 2 extractos de 1.200 caracteres. Nunca se envía con Solo local, en proyectos marcados como sensibles ni si el texto parece contener un secreto.</dd>
+          <dt data-en="Model downloads">Descarga de modelos</dt>
+          <dd data-en="From Hugging Face, with your explicit consent and a size cap.">Desde Hugging Face, con tu consentimiento explícito y un tope de tamaño.</dd>
+          <dt data-en="Web search">Búsqueda web</dt>
+          <dd data-en="The browser agent searches DuckDuckGo when you use it.">El agente de navegador busca en DuckDuckGo cuando tú lo usas.</dd>
+          <dt data-en="Sign-in">Inicio de sesión</dt>
+          <dd data-en="With GitHub, Google or Microsoft, if you choose that option.">Con GitHub, Google o Microsoft, si eliges esa opción.</dd>
+          <dt data-en="Claude Code and Codex">Claude Code y Codex</dt>
+          <dd data-en="Their official CLIs connect to their own services, just as when you use them on your own.">Sus CLI oficiales se conectan con sus propios servicios, igual que cuando las usas por tu cuenta.</dd>
+        </dl>
+      </details>
+
+      <div class="priv-honest reveal">
+        <div>
+          <div class="eyebrow"><span class="dot red"></span><span data-i18n="priv_no_eb">Lo que no prometemos</span></div>
+          <p data-en="Secrets are detected with patterns: it’s a safety net, not an absolute guarantee. There’s no external audit yet. When there is one, we’ll publish it here.">Los secretos se detectan con patrones: es una red de seguridad, no una garantía absoluta. Todavía no hay una auditoría externa. Cuando la haya, la publicaremos aquí.</p>
+        </div>
+        <div class="soon">
+          <div class="eyebrow"><span class="dot"></span><span data-i18n="priv_soon_eb">Próximamente · opcional</span></div>
+          <p data-en="A cloud “brain” to make better decisions. It will receive the task description, sizes, the policy and the capabilities needed. <strong>Your code and your index will still never go through our servers</strong>, and offline everything will keep working locally.">Un "cerebro" en la nube para decidir mejor. Recibirá la descripción de la tarea, tamaños, la política y las capacidades necesarias. <strong>Tu código y tu índice seguirán sin pasar por nuestros servidores</strong>, y sin conexión todo seguirá funcionando en local.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05: MEASURED BENCHMARKS -->
+  <section id="cifras">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow"><span class="dot"></span><span>05 / <span data-i18n="s5_eyebrow">Medido, con fecha</span></span></div>
+        <h2 data-i18n="s5_h2">Solo publicamos lo que hemos medido y fechado.</h2>
+      </div>
+
+      <div class="bench-grid">
+        <article class="bench-card reveal">
+          <span class="bench-val">−77,1 %</span>
+          <div class="bench-title" data-en="Less context sent">Menos contexto enviado</div>
+          <p style="font-size:14px;color:var(--ink-ash)" data-en="Compared with sending whole files, while retrieving <strong style=&quot;color:var(--ink-paper)&quot;>74.5%</strong> of the relevant files. The saving still costs some recall, and we say so.">Frente a enviar los archivos completos, recuperando el <strong style="color:var(--ink-paper)">74,5 %</strong> de los archivos relevantes. El ahorro todavía tiene un costo en recuperación, y lo decimos.</p>
+          <div class="bench-meta" data-en="Date: Oct 14, 2026 · 18 cases on the QuantumStation repo · Code retrieval">Fecha: 14 oct 2026 · 18 casos sobre el repo de QuantumStation · Recuperación de código</div>
+        </article>
+
+        <article class="bench-card reveal">
+          <span class="bench-val">100 %</span>
+          <div class="bench-title" data-en="Key data preserved">Datos clave conservados</div>
+          <p style="font-size:14px;color:var(--ink-ash)" data-en="The Token Engine compresses context without losing the key data in each scenario, with no provider involved.">El Token Engine comprime el contexto sin perder los datos clave de cada escenario, sin llamar a ningún proveedor.</p>
+          <div class="bench-meta" data-en="Token Engine, no provider · 12 scenarios × 3 runs">Token Engine sin proveedor · 12 escenarios × 3 repeticiones</div>
+        </article>
+
+        <article class="bench-card reveal">
+          <span class="bench-val">9 / 9</span>
+          <div class="bench-title" data-en="A real task on a local model">Tarea real con un modelo local</div>
+          <p style="font-size:14px;color:var(--ink-ash)" data-en="An inventory task with Qwen3 8B running locally: 9 of 9 in chat (on the second try) and <strong style=&quot;color:var(--ink-paper)&quot;>8.8 min</strong> in autonomous run.">Tarea de inventario con Qwen3 8B en local: 9 de 9 en el chat (al segundo intento) y <strong style="color:var(--ink-paper)">8,8 min</strong> en ejecución autónoma.</p>
+          <div class="bench-meta" data-en="Date: Oct 12, 2026 · Beta gates">Fecha: 12 oct 2026 · Gates de la beta</div>
+        </article>
+      </div>
+      <p class="bench-note reveal" data-en="We don’t publish comparisons against using Claude Code alone yet. When we measure them, they’ll show up here with their date.">Todavía no publicamos comparativas contra usar Claude Code solo. Cuando las midamos, aparecerán aquí con su fecha.</p>
+    </div>
+  </section>
+
+  <!-- 06: ROADMAP M0 -> M7 -->
+  <section id="roadmap">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow"><span class="dot amber"></span><span data-en="06 / Roadmap · Today between M0 and M1">06 / Roadmap · Hoy entre M0 y M1</span></div>
+        <h2 data-en="From the baseline to the first sale, one milestone at a time.">De la línea base a la primera venta, hito por hito.</h2>
+      </div>
+
+      <div class="road-track reveal">
+        <div class="mile done"><span class="code">M0 <span>✓</span></span><h3 data-en="Frozen baseline">Línea base congelada</h3><p data-en="Reached.">Alcanzado.</p></div>
+        <div class="mile now"><span class="code">M1 <span data-en="IN PROGRESS">EN CURSO</span></span><h3 data-en="Distributable beta">Beta distribuible</h3><p data-en="Pending: the signed, installable beta.">Pendiente: la beta instalable firmada.</p></div>
+        <div class="mile"><span class="code">M2</span><h3 data-en="Real tasks">Tareas reales</h3></div>
+        <div class="mile"><span class="code">M3</span><h3 data-en="Context and cost evaluation">Evaluación de contexto y costo</h3></div>
+        <div class="mile"><span class="code">M4</span><h3 data-en="Real access and MCP">Acceso real y MCP</h3></div>
+        <div class="mile"><span class="code">M5</span><h3 data-en="Supervised visual control">Control visual supervisado</h3></div>
+        <div class="mile"><span class="code">M6</span><h3 data-en="Pilots and first sale">Pilotos y primera venta</h3></div>
+        <div class="mile"><span class="code">M7</span><h3 data-en="One extension, chosen by demand">Una sola extensión, según la demanda</h3><p data-en="WebMCP, voice, mobile or n8n.">WebMCP, voz, móvil o n8n.</p></div>
+      </div>
+      <div class="vision reveal">
+        <span class="mod-num" data-en="Vision · beyond M7">Visión · más allá de M7</span>
+        <p data-en="A node editor to connect automated flows visually, and a digital twin that learns how you work. It’s where we’re headed, not what exists today.">Un editor de nodos para conectar flujos automatizados de forma visual, y un gemelo digital que aprende cómo trabajas. Es hacia dónde vamos, no lo que existe hoy.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07: FOUNDER + SUPPORT -->
+  <section id="apoya">
+    <div class="wrap founder-grid">
+      <article class="founder-card reveal">
+        <div class="eyebrow"><span class="dot"></span><span data-en="07 / Who’s behind it">07 / Quién está detrás</span></div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <div class="avatar-placeholder" title="Foto pendiente">AP</div>
+          <div>
+            <h3>Adrián Pérez Verde Torres</h3>
+            <p class="mono" style="font-size:12px;color:var(--ink-ash)" data-en="Founder · León, Mexico">Fundador · León, México</p>
+          </div>
+        </div>
+        <p style="font-size:14.5px;color:var(--ink-ash);line-height:1.65" data-en="Building QuantumStation with dated numbers, for anyone who builds with AI. You don’t need to be a senior engineer to have control, privacy and judgment over your models.">Construye QuantumStation con cifras fechadas para cualquiera que cree con IA. No hace falta ser ingeniero senior para tener control, privacidad y criterio sobre tus modelos.</p>
+      </article>
+
+      <article class="support-card reveal">
+        <div class="eyebrow"><span class="dot amber"></span><span data-en="Support the project">Apoya el proyecto</span></div>
+        <h3 data-en="Want to help QuantumStation grow?">¿Quieres impulsar QuantumStation?</h3>
+        <p style="font-size:14.5px;color:var(--ink-ash)" data-en="QuantumStation is built with one person’s resources. To keep going it needs compute, model credits and infrastructure. If you run a program, have credits or hardware, or want to invest, tell us.">QuantumStation se construye con los recursos de una sola persona. Para seguir hacen falta cómputo, créditos de modelos e infraestructura. Si tienes un programa, créditos o hardware, o te interesa invertir, cuéntanos.</p>
+        <div class="support-pills">
+          <span data-en="Compute / GPUs">Cómputo / GPUs</span>
+          <span data-en="Model credits">Créditos de modelos</span>
+          <span data-en="Infrastructure">Infraestructura</span>
+          <span data-en="Investment">Inversión</span>
+        </div>
+        <div style="margin-top:6px">
+          <a href="#beta" class="btn btn-ghost btn-sm" id="supportJumpBtn" data-en="Offer support →">Ofrecer apoyo →</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 08: BETA ACCESS FORM -->
+  <section id="beta">
+    <div class="wrap">
+      <div class="beta-shell reveal">
+        <div style="display:grid;gap:16px;align-content:start">
+          <div class="eyebrow"><span class="dot amber"></span><span data-en="08 / Beta access · under 30 seconds">08 / Acceso beta · menos de 30 segundos</span></div>
+          <h2 data-i18n="beta_h2">Pide acceso a la beta en Windows 11.</h2>
+          <p class="lead" style="font-size:15px" data-en="Open to anyone in the world who builds with AI. Tell us how you work today: it helps us decide who to invite first.">Abierta a cualquier persona en el mundo que construya con IA. Cuéntanos cómo trabajas hoy: nos ayuda a decidir a quién invitar primero.</p>
+          <div class="mono" style="font-size:12px;color:var(--ink-ash);display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--line)">
+            <span data-en="• Required: Windows 11 and a project to try it on">• Requisito: Windows 11 y un proyecto donde probarla</span>
+            <span data-en="• Ideally a GPU for local models (not required)">• Ideal: una GPU para modelos locales (no es obligatoria)</span>
+            <span data-en="• We review every request and reply from adrian@quantumstation.com.mx">• Revisamos cada solicitud y respondemos desde adrian@quantumstation.com.mx</span>
+          </div>
+        </div>
+
+        <form id="betaForm" name="quantumstation-beta" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" class="form-grid">
+          <input type="hidden" name="form-name" value="quantumstation-beta">
+          <p hidden><label>No llenar: <input name="bot-field"></label></p>
+          <div class="field full">
+            <label for="fIntent" data-en="What are you interested in? *">¿Qué te interesa? *</label>
+            <select id="fIntent" name="intent" required>
+              <option value="beta" data-en="Trying the beta">Probar la beta</option>
+              <option value="apoyo" data-en="Supporting the project (credits, compute, investment)">Apoyar el proyecto (créditos, cómputo, inversión)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fName" data-en="Name *">Nombre *</label>
+            <input id="fName" name="name" required autocomplete="name" placeholder="Tu nombre" data-en-ph="Your name">
+          </div>
+          <div class="field">
+            <label for="fEmail">Email *</label>
+            <input id="fEmail" name="email" type="email" required autocomplete="email" placeholder="tu@correo.com" data-en-ph="you@email.com">
+          </div>
+          <div class="field">
+            <label for="fGit" data-en="GitHub or portfolio">GitHub o portfolio</label>
+            <input id="fGit" name="github" placeholder="github.com/usuario" data-en-ph="github.com/username">
+          </div>
+          <div class="field">
+            <label for="fHw">Windows / GPU / VRAM</label>
+            <input id="fHw" name="hardware" placeholder="Ej. Win 11 · RTX 4060 8 GB" data-en-ph="e.g. Win 11 · RTX 4060 8 GB">
+          </div>
+          <div class="field">
+            <label for="fProj" data-en="Project type">Tipo de proyecto</label>
+            <select id="fProj" name="project_type">
+              <option value="web" data-en="Web / full-stack">Web / full-stack</option>
+              <option value="ai" data-en="AI / data / automation">IA / datos / automatización</option>
+              <option value="desktop" data-en="Desktop or mobile apps">Apps de escritorio o móvil</option>
+              <option value="other" data-en="Other">Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fSpend" data-en="Monthly AI spend">Gasto mensual en IA</label>
+            <select id="fSpend" name="ai_spend">
+              <option value="0" data-en="$0 (free or local only)">$0 (solo gratis o local)</option>
+              <option value="1-30" data-en="$1 – $30 USD / month">$1 – $30 USD / mes</option>
+              <option value="31-100" data-en="$31 – $100 USD / month">$31 – $100 USD / mes</option>
+              <option value="100+" data-en="$100+ USD / month">$100+ USD / mes</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="fProv" data-en="Providers you use today, or how you’d like to help">Proveedores que usas hoy, o cómo quieres apoyar</label>
+            <input id="fProv" name="providers" placeholder="Ej. Claude Code, ChatGPT, Ollama, Codex…" data-en-ph="e.g. Claude Code, ChatGPT, Ollama, Codex…">
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="fPriv" name="privacy_ok" required>
+            <span data-en="I’ve read the <a href=&quot;#aviso&quot; class=&quot;aviso-link&quot;>privacy notice</a>. My data is only used to manage beta access or support for QuantumStation.">He leído el <a href="#aviso" class="aviso-link">aviso de privacidad</a>. Mis datos solo se usan para gestionar el acceso a la beta o el apoyo a QuantumStation.</span>
+          </label>
+          <div class="field full">
+            <button type="submit" class="btn btn-amber magnetic" style="width:100%" data-i18n="beta_submit">Solicitar acceso beta →</button>
+          </div>
+          <div id="formSuccess" class="form-ok field full" hidden role="status">
+            <strong data-en="✓ Request sent">✓ Solicitud enviada</strong>
+            <span style="font-size:13.5px;color:var(--ink-ash)" data-en="Thank you. We review every profile by hand and will write to you from adrian@quantumstation.com.mx.">Gracias. Revisamos cada perfil a mano y te escribiremos desde adrian@quantumstation.com.mx.</span>
+          </div>
+          <div id="formError" class="form-err field full" hidden role="alert">
+            <span data-en="It couldn’t be sent. Please write to adrian@quantumstation.com.mx and we’ll reply there.">No se pudo enviar. Escríbenos a adrian@quantumstation.com.mx y te respondemos por ahí.</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div style="display:grid;gap:10px">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" fill="none" style="width:20px;height:20px" aria-hidden="true"><path d="M48.18 41.76A20 20 0 1 1 48.18 18.24" stroke="#C3F53C" stroke-width="7"/><path d="M33 34L53 54" stroke="#C3F53C" stroke-width="7"/><circle cx="50" cy="30" r="4.2" fill="#C3F53C"/></svg>
+        <span>QuantumStation</span>
+      </div>
+      <span data-en="quantumstation.com.mx · Made in León, Mexico">quantumstation.com.mx · Hecho en León, México</span>
+      <span class="foot-links"><a href="#aviso" class="aviso-link" data-en="Privacy notice">Aviso de privacidad</a> · <a href="mailto:adrian@quantumstation.com.mx">adrian@quantumstation.com.mx</a></span>
+      <span>© 2026 QuantumStation</span>
+    </div>
+    <div class="changelog">
+      <span style="color:var(--ink-paper)">CHANGELOG</span>
+      <span data-en="2026-11-29 · New website">2026-11-29 · Nueva web</span>
+      <span data-en="2026-10-14 · Context measurement (−77.1%) and Token Engine">2026-10-14 · Medición de contexto (−77,1 %) y Token Engine</span>
+      <span data-en="2026-10-12 · Beta gates: real task with Qwen3 8B">2026-10-12 · Gates de la beta: tarea real con Qwen3 8B</span>
+      <span data-en="2026-05 · The project begins">2026-05 · Empieza el proyecto</span>
+    </div>
+  </div>
+</footer>
+
+<dialog id="aviso" class="aviso" aria-labelledby="avisoTitle">
+  <div class="aviso-in">
+    <div class="eyebrow"><span class="dot"></span><span data-en="Privacy notice · Nov 29, 2026">Aviso de privacidad · 29 nov 2026</span></div>
+    <h2 id="avisoTitle" data-en="How we use your data">Cómo usamos tus datos</h2>
+    <dl>
+      <dt data-en="Who is responsible">Responsable</dt>
+      <dd data-en="Adrián Pérez Verde Torres (QuantumStation), León, Mexico. Contact: adrian@quantumstation.com.mx.">Adrián Pérez Verde Torres (QuantumStation), León, México. Contacto: adrian@quantumstation.com.mx.</dd>
+      <dt data-en="What we collect">Qué datos recogemos</dt>
+      <dd data-en="What you type into the form: name, email, GitHub or portfolio, hardware, project type, monthly AI spend, providers and your interest (beta or support).">Lo que escribes en el formulario: nombre, email, GitHub o portfolio, hardware, tipo de proyecto, gasto mensual en IA, proveedores y tu interés (beta o apoyo).</dd>
+      <dt data-en="What for">Para qué</dt>
+      <dd data-en="Only to decide who to invite to the beta, to answer support proposals and to contact you about them. We don’t sell or share your data.">Solo para decidir a quién invitar a la beta, atender propuestas de apoyo y contactarte sobre ello. No vendemos ni compartimos tus datos.</dd>
+      <dt data-en="Where it’s stored">Dónde se guardan</dt>
+      <dd data-en="The form is processed by Netlify, the provider that hosts this website.">El formulario lo procesa Netlify, el proveedor que aloja esta web.</dd>
+      <dt data-en="How long">Cuánto tiempo</dt>
+      <dd data-en="Until the beta ends, or until you ask us to delete them.">Hasta que termine la beta o hasta que nos pidas borrarlos.</dd>
+      <dt data-en="Your rights">Tus derechos</dt>
+      <dd data-en="You can access, correct or delete your data, or object to its use, by writing to adrian@quantumstation.com.mx.">Puedes acceder a tus datos, corregirlos, cancelarlos u oponerte a su uso escribiendo a adrian@quantumstation.com.mx.</dd>
+    </dl>
+    <button type="button" class="btn btn-ghost btn-sm" id="avisoClose" data-en="Close">Cerrar</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const LANG = () => document.documentElement.lang === 'en' ? 'en' : 'es';
+  const renderers = [];
+
+  /* 1. Hero Mode Toggle (Chaos <-> QuantumStation) */
+  const heroToggle = document.getElementById('heroModeToggle');
+  const heroStage = document.getElementById('heroStage');
+  const tokenBadge = document.getElementById('heroTokenBadge');
+  function setHeroMode(mode) {
+    heroToggle.dataset.mode = mode;
+    heroStage.dataset.mode = mode;
+    heroToggle.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.modeBtn === mode));
+    if (mode === 'chaos') {
+      tokenBadge.textContent = LANG() === 'en' ? '8,030 tokens · chaos' : '8,030 tokens · caos';
+      tokenBadge.classList.add('chaos');
+    } else {
+      const activePol = heroPolBar.querySelector('button.active')?.dataset.pol || 'balanced';
+      updateHeroPolicy(activePol);
+      tokenBadge.classList.remove('chaos');
+    }
+  }
+  heroToggle.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-mode-btn]');
+    if (btn) setHeroMode(btn.dataset.modeBtn);
+  });
+
+  /* 2. Hero Live Policy Switcher (valores de ejemplo, sin precios inventados) */
+  const POLICIES = {
+    saving: { idx: 0, amber: false,
+      es: { model: 'Local · Qwen3 8B', cost: 'local · sin costo por token', badge: '1,840 tokens · local',
+            why: 'Resuelve en tu GPU con el contexto mínimo. Si hiciera falta un modelo de pago, te pregunta antes.',
+            gate: '✓ pytest · sin modelos de pago', pill: '● LOCAL · AHORRO' },
+      en: { model: 'Local · Qwen3 8B', cost: 'local · no per-token cost', badge: '1,840 tokens · local',
+            why: 'Solves it on your GPU with minimal context. If a paid model were needed, it asks you first.',
+            gate: '✓ pytest · no paid models', pill: '● LOCAL · SAVING' } },
+    balanced: { idx: 1, amber: false,
+      es: { model: 'Local · Qwen3 8B → Claude Code si falla', cost: 'local primero · 1.8k tok', badge: '1,840 tokens · −77 %',
+            why: 'Cambio acotado con tests existentes. Se ejecuta primero en tu GPU y solo sube a Claude Code si el gate de tests falla.',
+            gate: '✓ Aprobado antes de aplicar', pill: '● LOCAL PRIMERO' },
+      en: { model: 'Local · Qwen3 8B → Claude Code if it fails', cost: 'local first · 1.8k tok', badge: '1,840 tokens · −77%',
+            why: 'A scoped change with existing tests. It runs on your GPU first and only moves to Claude Code if the test gate fails.',
+            gate: '✓ Approved before applying', pill: '● LOCAL FIRST' } },
+    quality: { idx: 2, amber: true,
+      es: { model: 'Claude Code (tu suscripción, CLI oficial)', cost: 'CLI oficial · 2.3k tok', badge: '2,310 tokens · calidad',
+            why: 'Prioriza la mejor respuesta y envía solo los 3 archivos clave, sin secretos.',
+            gate: '⚡ Directo a Claude Code + gate pytest', pill: '● CLI · TU PLAN' },
+      en: { model: 'Claude Code (your subscription, official CLI)', cost: 'official CLI · 2.3k tok', badge: '2,310 tokens · quality',
+            why: 'Goes for the best answer and sends only the 3 key files, with no secrets.',
+            gate: '⚡ Straight to Claude Code + pytest gate', pill: '● CLI · YOUR PLAN' } },
+    local: { idx: 3, amber: false,
+      es: { model: 'Solo local · Qwen3 8B', cost: 'sin proveedores externos', badge: '1,840 tokens · solo local',
+            why: 'Ninguna ruta en la nube entra en juego. Todo corre en tu equipo con SQLite local y modelos locales.',
+            gate: '✓ Gate local · sin proveedores externos', pill: '● SOLO LOCAL' },
+      en: { model: 'Local only · Qwen3 8B', cost: 'no external providers', badge: '1,840 tokens · local only',
+            why: 'No cloud route is in play. Everything runs on your machine with local SQLite and local models.',
+            gate: '✓ Local gate · no external providers', pill: '● LOCAL ONLY' } }
+  };
+  const heroPolBar = document.getElementById('heroPolBar');
+  const heroPolThumb = document.getElementById('heroPolThumb');
+  const heroVerdict = document.getElementById('heroVerdict');
+  let heroPol = 'balanced';
+  function updateHeroPolicy(key) {
+    const base = POLICIES[key];
+    if (!base) return;
+    heroPol = key;
+    const p = base[LANG()];
+    heroPolBar.querySelectorAll('button').forEach(b => {
+      const on = b.dataset.pol === key;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', String(on));
+    });
+    heroPolThumb.style.transform = `translateX(${base.idx * 100}%)`;
+    heroPolThumb.style.background = base.amber ? 'var(--amber)' : 'var(--lime)';
+    document.getElementById('hvModel').textContent = p.model;
+    document.getElementById('hvCost').textContent = p.cost;
+    document.getElementById('hvWhy').textContent = p.why;
+    document.getElementById('hvGate').textContent = p.gate;
+    document.getElementById('heroLocalPill').textContent = p.pill;
+    heroVerdict.classList.toggle('amber-mode', base.amber);
+    if (heroStage.dataset.mode === 'station') tokenBadge.textContent = p.badge;
+  }
+  heroPolBar.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-pol]');
+    if (btn) {
+      if (heroStage.dataset.mode !== 'station') setHeroMode('station');
+      updateHeroPolicy(btn.dataset.pol);
+    }
+  });
+  updateHeroPolicy('balanced');
+  renderers.push(() => setHeroMode(heroStage.dataset.mode));
+
+  /* 3. Optical Cursor Lens (Section 02) */
+  const lensFrame = document.getElementById('lensFrame');
+  const lensToggleBtn = document.getElementById('lensToggleBtn');
+  lensFrame.addEventListener('pointermove', e => {
+    if (lensFrame.classList.contains('reveal-all')) return;
+    const r = lensFrame.getBoundingClientRect();
+    lensFrame.style.setProperty('--lx', `${e.clientX - r.left}px`);
+    lensFrame.style.setProperty('--ly', `${e.clientY - r.top}px`);
+  });
+  function lensLabel() {
+    const on = lensFrame.classList.contains('reveal-all');
+    lensToggleBtn.textContent = LANG() === 'en' ? (on ? 'Back to lens mode' : 'Reveal all') : (on ? 'Volver a modo lente' : 'Revelar todo');
+  }
+  lensToggleBtn.addEventListener('click', () => {
+    const on = lensFrame.classList.toggle('reveal-all');
+    lensToggleBtn.setAttribute('aria-pressed', String(on));
+    lensLabel();
+  });
+  renderers.push(lensLabel);
+
+  /* 4. Module 1: Task Routing Candidates (estado y motivo, sin puntuaciones inventadas) */
+  const MOD_TASKS = {
+    refactor: {
+      es: { cands: [['Local · Qwen3 8B', 'win', 'elegido'], ['Claude Code', 'res', 'si el gate falla'], ['API de pago', 'out', 'costo sin ventaja']],
+            verdict: 'Cambio pequeño con tests: lo resuelve el modelo local y el gate respalda el resultado.' },
+      en: { cands: [['Local · Qwen3 8B', 'win', 'chosen'], ['Claude Code', 'res', 'if the gate fails'], ['Paid API', 'out', 'cost, no benefit']],
+            verdict: 'A small change with tests: the local model handles it and the gate backs the result.' }
+    },
+    arch: {
+      es: { cands: [['Claude Code / Codex', 'win', 'diseña el plan'], ['Local · Qwen3 8B', 'win', 'ejecuta las partes'], ['Chat sin índice', 'out', 'sin contexto']],
+            verdict: 'QuantumStation prepara el contexto en local, Claude escribe instrucciones precisas y el modelo local ejecuta.' },
+      en: { cands: [['Claude Code / Codex', 'win', 'designs the plan'], ['Local · Qwen3 8B', 'win', 'builds the parts'], ['Chat with no index', 'out', 'no context']],
+            verdict: 'QuantumStation prepares context locally, Claude writes precise instructions and the local model executes.' }
+    },
+    offline: {
+      es: { cands: [['Local · Qwen3 8B', 'win', 'elegido'], ['Proveedores externos', 'out', 'Solo local']],
+            verdict: 'Con Solo local, ninguna ruta en la nube entra en juego y no sale nada hacia proveedores.' },
+      en: { cands: [['Local · Qwen3 8B', 'win', 'chosen'], ['External providers', 'out', 'Local only']],
+            verdict: 'With Local only, no cloud route is in play and nothing goes to providers.' }
+    }
+  };
+  const modTaskChips = document.getElementById('modTaskChips');
+  const modCands = document.getElementById('modCands');
+  const modVerdict = document.getElementById('modVerdict');
+  let modTask = 'refactor';
+  function renderModTask(k) {
+    modTask = k;
+    const t = MOD_TASKS[k][LANG()];
+    modTaskChips.querySelectorAll('button').forEach(b => {
+      const on = b.dataset.mtask === k;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    modCands.innerHTML = t.cands.map(([name, st, why]) =>
+      `<li class="cand-row ${st}"><div class="cand-top"><span>${name}</span><span>${why}</span></div></li>`).join('');
+    modVerdict.textContent = t.verdict;
+  }
+  modTaskChips.addEventListener('click', e => {
+    const b = e.target.closest('button[data-mtask]');
+    if (b) renderModTask(b.dataset.mtask);
+  });
+  renderModTask('refactor');
+  renderers.push(() => renderModTask(modTask));
+
+  /* 5. Module 2: Autonomy Slider (el gasto de pago siempre pide permiso) */
+  const AUT_LEVELS = {
+    es: [
+      { label: '0 · Supervisado', steps: [['Preparar contexto','auto'],['Proponer diff','ask'],['Correr gate de tests','ask'],['Usar una API de pago','ask'],['Aplicar cambios','ask']] },
+      { label: '1 · Copiloto con gate', steps: [['Preparar contexto','auto'],['Proponer diff','auto'],['Correr gate de tests','auto'],['Usar una API de pago','ask'],['Aplicar cambios','ask']] },
+      { label: '2 · Autónomo acotado', steps: [['Preparar contexto','auto'],['Proponer diff','auto'],['Correr gate de tests','auto'],['Usar una API de pago','ask'],['Aplicar si pasa el gate','auto']] }
+    ],
+    en: [
+      { label: '0 · Supervised', steps: [['Prepare context','auto'],['Propose diff','ask'],['Run test gate','ask'],['Use a paid API','ask'],['Apply changes','ask']] },
+      { label: '1 · Copilot with gate', steps: [['Prepare context','auto'],['Propose diff','auto'],['Run test gate','auto'],['Use a paid API','ask'],['Apply changes','ask']] },
+      { label: '2 · Bounded autonomy', steps: [['Prepare context','auto'],['Propose diff','auto'],['Run test gate','auto'],['Use a paid API','ask'],['Apply if the gate passes','auto']] }
+    ]
+  };
+  const autRange = document.getElementById('autRange');
+  const autLabel = document.getElementById('autLabel');
+  const autSteps = document.getElementById('autSteps');
+  function renderAut() {
+    const lang = LANG();
+    const l = AUT_LEVELS[lang][Number(autRange.value)];
+    autLabel.textContent = l.label;
+    autRange.setAttribute('aria-valuetext', l.label);
+    const tag = lang === 'en' ? { auto: 'automatic', ask: 'asks first' } : { auto: 'automático', ask: 'pide permiso' };
+    autSteps.innerHTML = l.steps.map(([name, st]) =>
+      `<li class="${st}"><span>${name}</span><span class="aut-tag">${tag[st]}</span></li>`).join('');
+  }
+  autRange.addEventListener('input', renderAut);
+  renderAut();
+  renderers.push(renderAut);
+
+  /* 6. Module 3: Connected Notes Graph (ejemplos ilustrativos) */
+  const NOTES = {
+    es: [
+      { title: 'Nota vinculada: auth-core → api-gateway', body: 'Ya resolviste el backoff exponencial en auth-core hace 12 días. ¿Reutilizar el patrón aquí?' },
+      { title: 'Nota vinculada: token-engine → api-gateway', body: 'Límite de presupuesto: 2,000 tokens en refactors con cobertura de pytest.' },
+      { title: 'Nota vinculada: auth-core → token-engine', body: 'Regla de redacción: excluir .env* y tokens Bearer antes de indexar.' }
+    ],
+    en: [
+      { title: 'Linked note: auth-core → api-gateway', body: 'You solved exponential backoff in auth-core 12 days ago. Reuse the pattern here?' },
+      { title: 'Linked note: token-engine → api-gateway', body: 'Budget limit: 2,000 tokens for refactors with pytest coverage.' },
+      { title: 'Linked note: auth-core → token-engine', body: 'Redaction rule: exclude .env* and Bearer tokens before indexing.' }
+    ]
+  };
+  let noteIdx = 0, noteUsed = false;
+  const noteTitle = document.getElementById('noteTitle');
+  const noteBody = document.getElementById('noteBody');
+  const noteUseBtn = document.getElementById('noteUseBtn');
+  const noteCycleBtn = document.getElementById('noteCycleBtn');
+  function renderNote() {
+    const lang = LANG();
+    const n = NOTES[lang][noteIdx];
+    noteTitle.textContent = n.title;
+    noteBody.textContent = n.body;
+    noteUseBtn.textContent = lang === 'en' ? (noteUsed ? '✓ Added to context' : 'Use note') : (noteUsed ? '✓ Añadida al contexto' : 'Usar nota');
+    noteCycleBtn.textContent = lang === 'en' ? 'See another link' : 'Ver otra conexión';
+  }
+  noteCycleBtn.addEventListener('click', () => { noteIdx = (noteIdx + 1) % NOTES.es.length; noteUsed = false; renderNote(); });
+  noteUseBtn.addEventListener('click', () => { noteUsed = true; renderNote(); });
+  renderNote();
+  renderers.push(renderNote);
+
+  /* 7. Magnetic CTA buttons (subtle physical pull on desktop) */
+  if (window.matchMedia('(pointer:fine)').matches) {
+    document.querySelectorAll('.magnetic').forEach(btn => {
+      btn.addEventListener('pointermove', e => {
+        const r = btn.getBoundingClientRect();
+        const dx = ((e.clientX - r.left) / r.width - 0.5) * 10;
+        const dy = ((e.clientY - r.top) / r.height - 0.5) * 8;
+        btn.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+      });
+      btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+    });
+  }
+
+  /* 7b. Privacy mode switch (Section 04) */
+  const privBox = document.getElementById('privBox');
+  const privStatus = document.getElementById('privStatus');
+  const privBtns = [...document.querySelectorAll('#privModes button')];
+  const PRIV_TXT = {
+    es: {
+      provider: 'Sale <strong>solo el contexto preparado</strong>, directo desde tu PC al proveedor que configuraste y con tu clave.',
+      local: '<strong>No sale nada.</strong> Con Solo local, ya sea por usuario, por proyecto o por petición, quedan fuera todas las rutas en la nube.',
+      offline: '<strong>No sale nada.</strong> Sin conexión, la app usa reglas y modelos locales y sigue funcionando.'
+    },
+    en: {
+      provider: 'Only <strong>the prepared context</strong> leaves, straight from your PC to the provider you configured, with your key.',
+      local: '<strong>Nothing leaves.</strong> Local only, per user, per project or per request, rules out every cloud route.',
+      offline: '<strong>Nothing leaves.</strong> Offline, the app uses local rules and local models and keeps working.'
+    }
+  };
+  let privMode = 'provider';
+  function setPriv(b){
+    privMode = b.dataset.pmode;
+    privBtns.forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
+    privBox.classList.toggle('closed', privMode !== 'provider');
+    privStatus.innerHTML = PRIV_TXT[document.documentElement.lang === 'en' ? 'en' : 'es'][privMode];
+  }
+  privBtns.forEach((b, i) => {
+    b.addEventListener('click', () => setPriv(b));
+    b.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (d){ e.preventDefault(); const n = privBtns[(i + d + privBtns.length) % privBtns.length]; n.focus(); setPriv(n); }
+    });
+  });
+  setPriv(privBtns[0]);
+
+  /* 8. Bilingual ES / EN Switcher */
+  const I18N = {
+    es: {
+      nav_how:'Cómo funciona', nav_diff:'AI Lab', nav_priv:'Privacidad', nav_metrics:'Cifras', nav_road:'Roadmap', nav_cta:'Pedir acceso',
+      hero_eyebrow:'Windows 11 · Beta privada · Local + APIs',
+      hero_h1:'De diez ventanas a <span class="serif-it">una estación.</span>',
+      hero_sub:'QuantumStation reúne tus modelos locales y servicios de IA para programar y verificar cambios. Con AI Lab también puedes comprimir modelos abiertos, medir su precisión y exportarlos para usarlos en tu PC.',
+      hero_cta:'Pedir acceso beta →', hero_cta2:'Ver cómo funciona',
+      fact_1:'−77,1 % de contexto · medido', fact_2:'Explorar AI Lab ↓', fact_3:'Tus claves, tu máquina',
+      mode_chaos:'Antes · 10 ventanas', mode_station:'QuantumStation',
+      con_task:'TAREA ACTIVA', con_task_val:'Refactorizar lógica de reintentos en src/http/client.py',
+      con_ctx:'CONTEXTO PREPARADO', con_pol:'POLÍTICA EN VIVO (PRUÉBALA)', con_pol_hint:'Click para enrutar',
+      s1_eyebrow:'Por qué existe', s1_h2:'Trabajar con IA hoy sigue fragmentado en diez pestañas.',
+      s1_p1:'QuantumStation nació en <strong>mayo de 2026</strong> de una frustración cotidiana: saltar todo el día entre Antigravity, ChatGPT y Gemini, volver a explicar el mismo proyecto en cada ventana y <strong>pagar los mismos tokens dos veces</strong>.',
+      s1_p2:'El problema nunca fue falta de modelos. El problema es no tener una <strong>estación de trabajo</strong> que conozca tu hardware, prepare solo el contexto necesario, conecte tus notas con tu código y verifique antes de tocar un archivo.',
+      s2_eyebrow:'Cómo funciona · Efecto lente', s2_h2:'Pasa el cursor y mira qué cambia <span class="serif-it">bajo el capó.</span>',
+      s2_sub:'Fuera de la lente: el flujo clásico lleno de ruido. Dentro de la lente óptica: exactamente lo que QuantumStation filtra, enruta y verifica en tu equipo.',
+      lens_hint:'Mueve el cursor sobre el panel (o usa el botón en móvil) para revelar la vista QuantumStation.', lens_btn:'Revelar todo',
+      s3_eyebrow:'Lo que lo hace distinto', s3_h2:'Tres decisiones de ingeniería que puedes probar aquí mismo.',
+      s4_eyebrow:'Qué sale de tu equipo', s4_h2:'Privacidad verificable, sin letra pequeña.',
+      priv_quote:'“Nada sale de tu equipo salvo hacia el proveedor que tú configures, con tu clave.”',
+      priv_mode:'Prueba un modo', priv_m1:'Con tu proveedor', priv_m2:'Solo local', priv_m3:'Sin conexión',
+      priv_l_eb:'Se queda en tu Windows 11 (hoy)', priv_l_h:'Todo corre en tu equipo y funciona sin conexión',
+      priv_o_eb:'Solo hacia el proveedor que tú configures', priv_o_h:'Directo desde tu PC, con tu clave',
+      priv_closed:'Ruta cerrada: con este modo no sale nada hacia ningún proveedor.',
+      priv_opt_h:'Envíos opcionales, uno por uno', priv_opt_s:'Todos apagados hasta que tú los activas',
+      priv_no_eb:'Lo que no prometemos', priv_soon_eb:'Próximamente · opcional',
+      s5_eyebrow:'Medido, con fecha', s5_h2:'Solo publicamos lo que hemos medido y fechado.',
+      beta_h2:'Pide acceso a la beta en Windows 11.', beta_submit:'Solicitar acceso beta →'
+    },
+    en: {
+      nav_how:'How it works', nav_diff:'AI Lab', nav_priv:'Privacy', nav_metrics:'Benchmarks', nav_road:'Roadmap', nav_cta:'Request access',
+      hero_eyebrow:'Windows 11 · Private Beta · Local + APIs',
+      hero_h1:'From ten windows to <span class="serif-it">one station.</span>',
+      hero_sub:'QuantumStation brings local models and AI services together to write code and test changes. With AI Lab you can also compress open models, measure accuracy and export them for your PC.',
+      hero_cta:'Request beta access →', hero_cta2:'See how it works',
+      fact_1:'−77.1% context · measured', fact_2:'Explore AI Lab ↓', fact_3:'Your keys, your machine',
+      mode_chaos:'Before · 10 windows', mode_station:'QuantumStation',
+      con_task:'ACTIVE TASK', con_task_val:'Refactor retry logic in src/http/client.py',
+      con_ctx:'PREPARED CONTEXT', con_pol:'LIVE POLICY (TRY IT)', con_pol_hint:'Click to route',
+      s1_eyebrow:'Why it exists', s1_h2:'Working with AI is still fragmented across ten tabs.',
+      s1_p1:'QuantumStation was born in <strong>May 2026</strong> out of an everyday frustration: jumping between Antigravity, ChatGPT and Gemini all day, explaining the same project again in every window and <strong>paying for the same tokens twice</strong>.',
+      s1_p2:'The problem was never a lack of models. It’s not having a <strong>workstation</strong> that knows your hardware, prepares only the context needed, connects your notes to your code and checks before touching a file.',
+      s2_eyebrow:'How it works · Optical lens', s2_h2:'Move your cursor to see what changes <span class="serif-it">under the hood.</span>',
+      s2_sub:'Outside the lens: the noisy default workflow. Inside the optical lens: what QuantumStation filters, routes, and verifies locally.',
+      lens_hint:'Move your cursor over the panel (or tap the button on mobile) to reveal the QuantumStation view.', lens_btn:'Reveal all',
+      s3_eyebrow:'What makes it different', s3_h2:'Three engineering decisions you can test right here.',
+      s4_eyebrow:'What leaves your machine', s4_h2:'Verifiable privacy, zero fine print.',
+      priv_quote:'“Nothing leaves your machine except to the provider you configure, with your own key.”',
+      priv_mode:'Try a mode', priv_m1:'With your provider', priv_m2:'Local only', priv_m3:'Offline',
+      priv_l_eb:'Stays on your Windows 11 (today)', priv_l_h:'Everything runs on your machine and works offline',
+      priv_o_eb:'Only to the provider you configure', priv_o_h:'Straight from your PC, with your key',
+      priv_closed:'Route closed: in this mode nothing goes to any provider.',
+      priv_opt_h:'Optional transfers, one by one', priv_opt_s:'All off until you turn them on',
+      priv_no_eb:'What we don’t promise', priv_soon_eb:'Coming soon · optional',
+      s5_eyebrow:'Measured, with dates', s5_h2:'We only publish numbers we measured and dated.',
+      beta_h2:'Request beta access on Windows 11.', beta_submit:'Request beta access →'
+    }
+  };
+  const langSwitch = document.getElementById('langSwitch');
+  langSwitch.addEventListener('click', e => {
+    const b = e.target.closest('button[data-set-lang]');
+    if (!b) return;
+    const lang = b.dataset.setLang;
+    langSwitch.dataset.lang = lang;
+    document.documentElement.lang = lang;
+    langSwitch.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', btn.dataset.setLang === lang));
+    const dict = I18N[lang];
+    document.querySelectorAll('[data-i18n]').forEach(el => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => { if (dict[el.dataset.i18nHtml]) el.innerHTML = dict[el.dataset.i18nHtml]; });
+    document.querySelectorAll('[data-en]').forEach(el => {
+      if (!('es' in el.dataset)) el.dataset.es = el.innerHTML;
+      el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.es;
+    });
+    document.querySelectorAll('[data-en-ph]').forEach(el => {
+      if (!('esPh' in el.dataset)) el.dataset.esPh = el.placeholder;
+      el.placeholder = lang === 'en' ? el.dataset.enPh : el.dataset.esPh;
+    });
+    document.querySelectorAll('[data-en-label]').forEach(el => {
+      if (!('esLabel' in el.dataset)) el.dataset.esLabel = el.getAttribute('aria-label');
+      el.setAttribute('aria-label', lang === 'en' ? el.dataset.enLabel : el.dataset.esLabel);
+    });
+    privStatus.innerHTML = PRIV_TXT[lang][privMode];
+    renderers.forEach(fn => fn());
+  });
+
+  /* 9. Beta form: envío real a Netlify Forms + apoyo + aviso */
+  const fIntent = document.getElementById('fIntent');
+  document.getElementById('supportJumpBtn').addEventListener('click', () => {
+    fIntent.value = 'apoyo';
+    setTimeout(() => document.getElementById('fName').focus({ preventScroll: true }), 400);
+  });
+  const betaForm = document.getElementById('betaForm');
+  betaForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = betaForm.querySelector('button[type="submit"]');
+    const ok = document.getElementById('formSuccess'), err = document.getElementById('formError');
+    ok.hidden = true; err.hidden = true; btn.disabled = true;
+    try {
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(betaForm)).toString()
+      });
+      if (!res.ok) throw new Error(res.status);
+      ok.hidden = false;
+      btn.textContent = LANG() === 'en' ? '✓ Sent' : '✓ Enviado';
+      betaForm.querySelectorAll('input:not([type=hidden]),select').forEach(el => el.disabled = true);
+    } catch (_) {
+      err.hidden = false; btn.disabled = false;
+    }
+  });
+  const aviso = document.getElementById('aviso');
+  // delegado: los enlaces se recrean al cambiar de idioma
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.aviso-link') || typeof aviso.showModal !== 'function') return;
+    e.preventDefault(); aviso.showModal();
+  });
+  document.getElementById('avisoClose').addEventListener('click', () => aviso.close());
+  aviso.addEventListener('click', e => { if (e.target === aviso) aviso.close(); });
+
+  /* 10. Reveal observer */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
